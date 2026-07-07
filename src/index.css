@@ -1,0 +1,489 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Design system do starter — paleta de exemplo (teal + lime).
+   Troque os tokens `--brand-*` (e os `brand.*` no tailwind.config.ts) pelas
+   cores da SUA marca. Todo o resto (cards, gradientes, glows) deriva daqui.
+     teal (fundo)   #09282B  →  185 65% 10%
+     teal-light     #0F3A3F  →  185 60% 15%
+     teal-soft      #14494E  →  185 57% 19%
+     lime (ação)    #D7F264  →   74 83% 67%
+     lime-dark      #C0E046  →   74 71% 58%
+     off-white      #F8F6F7  →  320 11% 97%
+   Modo escuro denso por padrão (teal profundo); modo claro incluído.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+@layer base {
+  :root {
+    /* Modo claro — base off-white da marca */
+    --background: 320 11% 97%;
+    --foreground: 185 55% 11%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 185 55% 11%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 185 55% 11%;
+
+    /* Primary = teal (legível sobre claro); destaque lime reservado p/ acentos */
+    --primary: 185 65% 10%;
+    --primary-foreground: 74 83% 67%;
+
+    --secondary: 100 35% 92%;
+    --secondary-foreground: 185 55% 11%;
+
+    --muted: 150 18% 94%;
+    --muted-foreground: 185 14% 38%;
+
+    --accent: 96 45% 86%;
+    --accent-foreground: 185 55% 11%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 142 60% 38%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 92% 50%;
+    --warning-foreground: 185 55% 11%;
+
+    --info: 185 57% 25%;
+    --info-foreground: 0 0% 100%;
+
+    --border: 185 18% 86%;
+    --input: 185 18% 86%;
+    --ring: 74 71% 58%;
+
+    --radius: 0.75rem;
+
+    /* Acentos de marca crus (para gradientes/sombras) */
+    --brand-lime: 74 83% 67%;
+    --brand-lime-dark: 74 71% 58%;
+    --brand-teal: 185 65% 10%;
+    --brand-teal-light: 185 60% 15%;
+    --brand-teal-soft: 185 57% 19%;
+
+    --sidebar-background: 320 11% 98%;
+    --sidebar-foreground: 185 30% 26%;
+    --sidebar-primary: 185 65% 10%;
+    --sidebar-primary-foreground: 74 83% 67%;
+    --sidebar-accent: 96 45% 88%;
+    --sidebar-accent-foreground: 185 55% 11%;
+    --sidebar-border: 185 18% 86%;
+    --sidebar-ring: 74 71% 58%;
+  }
+
+  .dark {
+    /* Modo escuro — fundo teal profundo (não azul-violeta) */
+    --background: 185 60% 5%;
+    --foreground: 320 11% 97%;
+
+    --card: 185 50% 8%;
+    --card-foreground: 320 11% 97%;
+
+    --popover: 185 52% 8%;
+    --popover-foreground: 320 11% 97%;
+
+    /* Primary = lime: a cor de ação/destaque da marca */
+    --primary: 74 83% 67%;
+    --primary-foreground: 185 65% 10%;
+
+    --secondary: 185 45% 12%;
+    --secondary-foreground: 320 11% 97%;
+
+    --muted: 185 40% 12%;
+    --muted-foreground: 175 14% 58%;
+
+    --accent: 185 42% 14%;
+    --accent-foreground: 320 11% 97%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 142 55% 48%;
+    --success-foreground: 185 65% 8%;
+
+    --warning: 38 92% 55%;
+    --warning-foreground: 185 65% 8%;
+
+    --info: 74 83% 67%;
+    --info-foreground: 185 65% 10%;
+
+    --border: 185 35% 14%;
+    --input: 185 35% 14%;
+    --ring: 74 83% 67%;
+
+    /* Acentos de marca crus (para gradientes/sombras) */
+    --brand-lime: 74 83% 67%;
+    --brand-lime-dark: 74 71% 58%;
+    --brand-teal: 185 65% 10%;
+    --brand-teal-light: 185 60% 15%;
+    --brand-teal-soft: 185 57% 19%;
+
+    --sidebar-background: 185 62% 4%;
+    --sidebar-foreground: 320 11% 97%;
+    --sidebar-primary: 74 83% 67%;
+    --sidebar-primary-foreground: 185 65% 10%;
+    --sidebar-accent: 185 45% 11%;
+    --sidebar-accent-foreground: 320 11% 97%;
+    --sidebar-border: 185 35% 12%;
+    --sidebar-ring: 74 83% 67%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+  }
+
+  /* Display serif (Fraunces, via Google Fonts) — usar nos títulos de página.
+     Troque por outra serif se preferir; é só a cara editorial dos títulos. */
+  .font-display {
+    font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+  .serif-italic {
+    font-family: 'Fraunces', Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+  }
+
+  /* Monospace elements */
+  .font-mono, code, pre, .tabular-nums {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+  }
+}
+
+/* ─── Mesh Gradient Background ───────────────────────────────────────────── */
+
+.dark body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(ellipse 80% 60% at 10% 20%, hsl(var(--brand-teal-soft) / 0.30) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 50% at 90% 80%, hsl(var(--brand-lime) / 0.06) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 40% at 50% 50%, hsl(var(--brand-teal-light) / 0.22) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+/* ─── Noise Texture Overlay ──────────────────────────────────────────────── */
+
+.dark body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 256px 256px;
+  pointer-events: none;
+}
+
+/* ─── Glassmorphism ───────────────────────────────────────────────────────── */
+
+.glass {
+  background: hsl(var(--card) / 0.6);
+  backdrop-filter: blur(20px) saturate(1.5);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  border: 1px solid hsl(var(--border) / 0.4);
+}
+
+.dark .glass {
+  background: hsl(185 50% 8% / 0.7);
+  border-color: hsl(185 40% 30% / 0.22);
+}
+
+/* ─── Gradient borders ────────────────────────────────────────────────────── */
+
+.gradient-border {
+  position: relative;
+}
+
+.gradient-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, hsl(var(--brand-lime) / 0.45), hsl(var(--brand-teal-soft) / 0.25), transparent 60%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.gradient-border:hover::before {
+  opacity: 1;
+}
+
+/* ─── Neon Glow effects ──────────────────────────────────────────────────── */
+
+.glow-success { box-shadow: 0 0 24px -4px hsl(142 60% 45% / 0.22), 0 0 8px -2px hsl(142 60% 45% / 0.12); }
+.glow-primary { box-shadow: 0 0 24px -4px hsl(var(--brand-lime) / 0.28), 0 0 8px -2px hsl(var(--brand-lime) / 0.14); }
+.glow-violet  { box-shadow: 0 0 24px -4px hsl(var(--brand-teal-soft) / 0.30), 0 0 8px -2px hsl(var(--brand-teal-soft) / 0.16); }
+.glow-sky     { box-shadow: 0 0 24px -4px hsl(185 57% 35% / 0.24), 0 0 8px -2px hsl(185 57% 35% / 0.12); }
+
+/* ─── Card hover glow ring ───────────────────────────────────────────────── */
+
+.dark .card-glow {
+  position: relative;
+}
+
+.dark .card-glow::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, hsl(var(--brand-lime) / 0.16), hsl(var(--brand-teal-soft) / 0.10), transparent 50%);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.dark .card-glow:hover::after {
+  opacity: 1;
+}
+
+/* ─── Custom scrollbar ────────────────────────────────────────────────────── */
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--brand-lime) / 0.18);
+  border-radius: 99px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--brand-lime) / 0.35);
+}
+
+/* ─── Entrance animations ─────────────────────────────────────────────────── */
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-in-up {
+  animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* stagger delays */
+.delay-1 { animation-delay: 60ms; }
+.delay-2 { animation-delay: 120ms; }
+.delay-3 { animation-delay: 180ms; }
+.delay-4 { animation-delay: 240ms; }
+.delay-5 { animation-delay: 300ms; }
+.delay-6 { animation-delay: 360ms; }
+.delay-7 { animation-delay: 420ms; }
+.delay-8 { animation-delay: 480ms; }
+
+/* ─── Gradient icon boxes ─────────────────────────────────────────────────── */
+
+.icon-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.75rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.icon-box::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.15;
+  border-radius: inherit;
+}
+
+/* ─── Shimmer loading ─────────────────────────────────────────────────────── */
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, transparent 25%, hsl(var(--accent) / 0.6) 50%, transparent 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+/* ─── Smooth progress bars ────────────────────────────────────────────────── */
+
+.progress-bar {
+  position: relative;
+  overflow: hidden;
+  border-radius: 99px;
+}
+
+.progress-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+  animation: shimmer 2.5s ease-in-out infinite;
+  background-size: 200% 100%;
+}
+
+/* ─── Animated gradient shift ────────────────────────────────────────────── */
+
+@keyframes gradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.animated-gradient {
+  background-size: 200% 200%;
+  animation: gradientShift 8s ease infinite;
+}
+
+/* ─── Float animation ────────────────────────────────────────────────────── */
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+/* ─── Ken Burns (foto cinematográfica que respira) ───────────────────────── */
+
+@keyframes kenburns {
+  0%   { transform: scale(1.05) translate(0, 0); }
+  50%  { transform: scale(1.18) translate(-1.5%, -1.5%); }
+  100% { transform: scale(1.05) translate(0, 0); }
+}
+
+.animate-kenburns {
+  animation: kenburns 22s ease-in-out infinite;
+}
+
+/* ─── Slow crossfade entre fotos ─────────────────────────────────────────── */
+
+@keyframes slowFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.animate-slow-fade {
+  animation: slowFadeIn 1.6s ease both;
+}
+
+/* ─── Aurora viva (hero) ─────────────────────────────────────────────────── */
+
+@keyframes auroraDrift {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0.7; }
+  33%      { transform: translate3d(3%, -2%, 0) rotate(4deg); opacity: 0.95; }
+  66%      { transform: translate3d(-2%, 2%, 0) rotate(-3deg); opacity: 0.8; }
+}
+
+.animate-aurora {
+  animation: auroraDrift 16s ease-in-out infinite;
+}
+
+/* ─── Reveal de texto por palavra/linha (shimmer no gradiente do título) ──── */
+
+@keyframes shineSweep {
+  0%   { background-position: 200% center; }
+  100% { background-position: -200% center; }
+}
+
+.text-shine {
+  background: linear-gradient(100deg,
+    hsl(var(--brand-lime)) 0%, hsl(var(--brand-lime)) 35%,
+    #ffffff 50%,
+    hsl(var(--brand-lime)) 65%, hsl(var(--brand-lime)) 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shineSweep 6s linear infinite;
+}
+
+/* ─── Neon text effect ───────────────────────────────────────────────────── */
+
+.dark .neon-text {
+  text-shadow:
+    0 0 10px hsl(var(--brand-lime) / 0.45),
+    0 0 40px hsl(var(--brand-lime) / 0.18);
+}
+
+/* ─── Sidebar active indicator ───────────────────────────────────────────── */
+
+.sidebar-active-line {
+  position: relative;
+}
+
+.sidebar-active-line::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 20%;
+  bottom: 20%;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(180deg, hsl(var(--brand-lime)), hsl(var(--brand-lime-dark)));
+  box-shadow: 0 0 12px hsl(var(--brand-lime) / 0.5);
+}
+
+/* ─── Eyebrow editorial da marca ─────────────────────────────────────────── */
+
+.eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: hsl(var(--brand-lime));
+}
+
+/* ─── Film grain sutil da marca ──────────────────────────────────────────── */
+
+.grain-subtle {
+  position: relative;
+}
+
+.grain-subtle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  z-index: 0;
+}
