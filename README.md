@@ -1,36 +1,30 @@
-# Dashboard Comercial — Starter (esqueleto)
+# Dashboard Comercial — Starter
 
-Esqueleto de um **dashboard comercial** (CRM/vendas + marketing) em React.
-É a **casca** de um dashboard maior que já roda em produção: aqui vão a estrutura,
-o layout, o design system e o fluxo de login — **sem a lógica de negócio e sem
-banco de dados nenhum conectado**. A ideia é você clonar, plugar o **seu**
-Supabase e construir as suas telas em cima desta base.
+Um **dashboard comercial** (CRM/vendas + marketing) em React, com a **lógica dos
+KPIs já pronta** e **dados de exemplo embutidos** — abre e já mostra números.
+A ideia é você clonar, ver funcionando na hora, e depois **plugar o seu Supabase**
+trocando um arquivo `.env`. Toda a regra de negócio vem documentada e desacoplada
+do banco, então dá pra adaptar ao seu funil.
 
-> **Por que "esqueleto"?** O projeto original está ligado a um Supabase e a um
-> CRM específicos. Este starter foi **limpo de propósito**: nenhuma chave,
-> nenhum dado e nenhuma tabela de negócio vêm junto. Você monta o seu.
+> **Roda sem configurar nada.** Enquanto não houver um Supabase no `.env`, o app
+> usa os dados de exemplo de `src/lib/sampleData.ts` (modo demonstração). Assim
+> você vê o dashboard antes de mexer em banco.
 
 ---
 
-## 🧱 O que vem pronto
+## ✨ O que já vem funcionando
 
-- ⚡ **Vite + React 18 + TypeScript**
-- 🎨 **Tailwind CSS** com um **design system** completo (modo claro/escuro, paleta
-  de marca em tokens, gradientes, glows, animações) — em `src/index.css` e `tailwind.config.ts`
-- 🧩 **shadcn/ui** (Radix) — ~50 componentes de UI prontos em `src/components/ui/`
-- 🧭 **Layout de dashboard**: sidebar recolhível + cabeçalho de página padronizado
-- 🔐 **Autenticação** via **Supabase Auth** (login por e-mail/senha) + rota protegida
-  e papel de usuário (`admin` / `membro`) lido da tabela `profiles`
-- 🔀 **React Router** com code-splitting por página
-- 📦 **TanStack Query** já configurado (cache/refetch) para você buscar dados
-- 🌗 Tema escuro por padrão, com toggle claro/escuro
+- **Dashboard** (`/`): faturamento, ticket médio, leads, conversão, reuniões,
+  no-show, comparecimento, vendas + **funil de vendas** + **leads por origem** + tabela
+- **Marketing** (`/marketing`): investimento, **ROAS**, **CAC**, custo por lead,
+  investimento por canal
+- **Rank** (`/rank`): pódio + placar de vendedores por faturamento
+- **Login** (Supabase Auth) + rota protegida + papel `admin`/`membro`
+- Páginas **Metas, Planejamento, Expedições, Configurações**: deixadas como
+  _placeholder_ (mesmo padrão) para você preencher
 
-## 🚫 O que **não** vem (você constrói)
-
-- Nenhuma chave de API, `.env` ou credencial
-- Nenhuma tabela de negócio (vendas, leads, metas, etc.) — só um `profiles` de exemplo
-- Os KPIs, gráficos e tabelas — as páginas trazem **placeholders** com um "TODO"
-- Os workflows de integração (n8n, CRM, Meta Ads) — veja a seção de arquitetura
+Stack: **Vite · React 18 · TypeScript · Tailwind · shadcn/ui (Radix) · TanStack
+Query · Recharts · Supabase**. Tema claro/escuro, layout com sidebar recolhível.
 
 ---
 
@@ -39,171 +33,160 @@ Supabase e construir as suas telas em cima desta base.
 Pré-requisito: **Node 18+** (recomendado 20+).
 
 ```bash
-# 1. instale as dependências
 npm install
-
-# 2. rode em modo dev — abre em http://localhost:8080
-npm run dev
+npm run dev        # abre em http://localhost:8080  (modo demonstração)
 ```
 
-> Em modo `dev`, a rota protegida deixa você entrar **sem login** para ver o
-> esqueleto na hora (veja `src/components/ProtectedRoute.tsx`). No build de
-> produção o login é exigido normalmente.
-
-Para o **login funcionar** (e para buscar dados), configure o Supabase:
-
-```bash
-cp .env.example .env
-# edite o .env com a URL e a chave anon do SEU projeto Supabase
-```
+> Em `dev`, a rota protegida te deixa entrar **sem login** para ver o esqueleto
+> na hora (`src/components/ProtectedRoute.tsx`). No build de produção o login vale.
 
 Outros comandos:
 
 ```bash
-npm run build     # build de produção (gera dist/)
-npm run preview   # serve o build localmente
-npm run lint      # ESLint
+npm run build      # build de produção (dist/)
+npm run preview    # serve o build
+npm run lint       # ESLint
+node scripts/generate-demo-data.mjs   # regenera os dados de exemplo + seed.sql
 ```
 
 ---
 
-## 🔌 Conectando o seu Supabase
+## 🔌 Conectando o seu Supabase (3 passos)
 
-1. Crie um projeto em [supabase.com](https://supabase.com) (tem plano gratuito).
-2. Em **Project Settings → API**, copie:
-   - a **Project URL** → `VITE_SUPABASE_URL`
-   - a chave **anon / publishable** (pública) → `VITE_SUPABASE_PUBLISHABLE_KEY`
-3. Cole no seu `.env`.
-4. Crie as tabelas que você precisa. Para o login/perfil, uma tabela mínima:
-
-   ```sql
-   create table public.profiles (
-     id uuid primary key references auth.users on delete cascade,
-     nome text,
-     email text,
-     role text not null default 'membro',   -- 'admin' | 'membro'
-     created_at timestamptz not null default now()
-   );
-   alter table public.profiles enable row level security;
-
-   -- cada usuário lê o próprio perfil
-   create policy "perfil próprio" on public.profiles
-     for select using (auth.uid() = id);
-   ```
-
-5. Crie usuários em **Authentication → Users** (ou habilite sign-up) e insira a
-   linha correspondente em `profiles`.
-6. Depois de criar suas tabelas, **regenere os tipos** para ter autocomplete/segurança de tipo:
-
+1. **Crie o projeto** em [supabase.com](https://supabase.com) e rode o schema:
+   - Painel → **SQL Editor** → cole o conteúdo de [`supabase/schema.sql`](supabase/schema.sql) → **Run**.
+   - (opcional, para ver a demo com dados) rode também [`supabase/seed.sql`](supabase/seed.sql).
+2. **Pegue as chaves** em **Project Settings → API** e crie o `.env`:
    ```bash
-   npx supabase gen types typescript --project-id SEU_PROJECT_ID > src/integrations/supabase/types.ts
+   cp .env.example .env
    ```
+   ```env
+   VITE_SUPABASE_URL="https://SEU-PROJECT-ID.supabase.co"
+   VITE_SUPABASE_PUBLISHABLE_KEY="sua-anon-key-publica"
+   ```
+3. **Reinicie** o `npm run dev`. O aviso de "modo demonstração" some e o dashboard
+   passa a ler do **seu** banco. Crie usuários em **Authentication → Users** para o login.
 
-> 🔒 **Segurança:** use **sempre** a chave `anon` (pública) no front. **Nunca**
-> coloque a `service_role` (secreta) no código do navegador — ela ignora RLS e dá
-> acesso total. Proteja seus dados com **Row Level Security (RLS)** no Supabase.
+> Depois de ajustar/expandir as tabelas, **regenere os tipos**:
+> ```bash
+> npx supabase gen types typescript --project-id SEU_PROJECT_ID > src/integrations/supabase/types.ts
+> ```
 
 ---
 
-## 🏗️ Como o dashboard "de verdade" funciona (arquitetura)
+## 🧩 Contrato de dados
 
-O original segue este padrão de **pipeline de dados** — replique o que fizer sentido:
+O dashboard espera 3 tabelas (definidas em [`supabase/schema.sql`](supabase/schema.sql)):
+
+| Tabela | Para quê | Campos-chave |
+|---|---|---|
+| `negocios` | cada lead/negócio no funil (alimenta quase tudo) | `fonte`, `vendedor`, `valor`, flags do funil (`mql`, `sql_qualificado`, `reuniao_agendada`, `reuniao_realizada`, `no_show`, `venda`) + as datas de cada etapa |
+| `investimentos` | mídia paga por mês/canal (ROAS, CAC) | `mes` (`YYYY-MM`), `canal`, `valor` |
+| `profiles` | papel do usuário logado | `id` (= `auth.users`), `role` (`admin`/`membro`) |
+
+Basta que os **seus** dados cheguem nesse formato (via importação, ETL ou automação)
+que os KPIs acendem. Se o seu funil tiver etapas diferentes, ajuste as flags no
+schema e a lógica em `src/lib/kpis.ts`.
+
+## 🧮 De onde vem cada KPI
+
+Toda a conta está em **`src/lib/kpis.ts`** (funções puras, sem banco):
+
+| KPI | Cálculo |
+|---|---|
+| Faturamento | soma de `valor` onde `venda = true` |
+| Vendas | contagem de `venda = true` |
+| Ticket médio | faturamento ÷ vendas |
+| Leads / MQL / SQL | contagem de linhas / `mql` / `sql_qualificado` |
+| Conversão | vendas ÷ leads |
+| Reuniões realizadas / No-show | contagem de `reuniao_realizada` / `no_show` |
+| Comparecimento | reuniões realizadas ÷ agendadas |
+| Funil | os 6 estágios acima, em cascata |
+| ROAS | faturamento ÷ investimento |
+| CAC | investimento ÷ vendas |
+| Rank | agrupa por `vendedor`, soma faturamento |
+
+O filtro de mês (`src/lib/dateUtils.ts`) usa a **data do lead** como referência —
+troque para `data_venda` se preferir medir por fechamento.
+
+---
+
+## 🏗️ Arquitetura (como o dado chega)
 
 ```
   CRM (ex.: Bitrix24) ─┐
-                       ├─▶  n8n (webhooks / APIs)  ─▶  Supabase (Postgres)  ─▶  este Dashboard (React)
-  Ads (ex.: Meta Ads) ─┘         normaliza/upsert         tabelas + RLS          lê + realtime
+                       ├─▶  n8n (webhooks/APIs)  ─▶  Supabase (Postgres)  ─▶  este Dashboard (React)
+  Ads (ex.: Meta Ads) ─┘        normaliza/upsert        tabelas + RLS          lê + realtime
 ```
 
-- **n8n** (automação) recebe eventos do CRM por *webhook* e busca métricas de
-  anúncios pela API, normaliza e faz *upsert* nas tabelas do Supabase.
-- **Supabase** guarda os dados (Postgres) e serve o app via API + **Realtime**
-  (o dashboard atualiza sozinho quando um registro muda).
-- **Este dashboard** só **lê** o Supabase e apresenta KPIs, funil, ranking, metas.
+- Uma automação (ex.: **n8n**) recebe eventos do CRM e métricas de anúncios,
+  normaliza e faz *upsert* nas tabelas do Supabase.
+- O **Supabase** guarda e serve os dados (com **Realtime** opcional: o painel
+  atualiza sozinho quando um registro muda).
+- Este **dashboard** só **lê** e apresenta.
 
-Neste starter, os conectores (n8n/CRM/Ads) **não** vêm inclusos — cada empresa
-liga as suas próprias fontes. O que fica pronto é a camada de apresentação.
+Os conectores (n8n/CRM/Ads) **não** vêm no starter — cada empresa liga as suas
+fontes. O que fica pronto é a apresentação + a lógica dos KPIs.
 
 ---
 
-## 📁 Estrutura do projeto
+## 📁 Estrutura
 
 ```
 src/
-├─ main.tsx                     # ponto de entrada
-├─ App.tsx                      # providers + rotas
-├─ index.css                    # design system (tokens, animações) ← comece a marca aqui
+├─ pages/               # uma página por rota
+│  ├─ Index.tsx         #  Dashboard (KPIs + funil + origem + tabela)  ← com lógica
+│  ├─ Marketing.tsx     #  ROAS / CAC / investimento                    ← com lógica
+│  ├─ Rank.tsx          #  ranking de vendedores                        ← com lógica
+│  ├─ Metas / Planejamento / Expedicoes / Configuracoes  # placeholders
+│  └─ Login.tsx  NotFound.tsx
+├─ hooks/useNegocios.ts # busca negocios/investimentos (Supabase OU dados de exemplo)
+├─ lib/
+│  ├─ kpis.ts           # ← a lógica dos KPIs (funções puras)
+│  ├─ dateUtils.ts      # filtro por mês
+│  └─ sampleData.ts     # dados de exemplo (GERADO — não editar à mão)
 ├─ components/
-│  ├─ ui/                       # shadcn/ui (Radix) — base reutilizável
-│  ├─ layout/
-│  │  └─ DashboardLayout.tsx    # sidebar + área de conteúdo
-│  ├─ dashboard/
-│  │  ├─ Sidebar.tsx            # navegação (edite os itens do menu aqui)
-│  │  ├─ PageHeader.tsx         # cabeçalho padrão de página
-│  │  └─ SectionPlaceholder.tsx # bloco "a construir" (troque pelo seu conteúdo)
-│  └─ ProtectedRoute.tsx        # guarda de rota (exige login em produção)
-├─ contexts/
-│  └─ AuthContext.tsx           # sessão + perfil + papel do usuário
-├─ integrations/supabase/
-│  ├─ client.ts                 # client do Supabase (lê do .env)
-│  └─ types.ts                  # tipos do banco (regenere com a CLI)
-└─ pages/                       # uma página por rota — hoje só placeholders
-   ├─ Index.tsx  Marketing.tsx  Metas.tsx  Rank.tsx
-   ├─ Planejamento.tsx  Expedicoes.tsx  Configuracoes.tsx
-   └─ Login.tsx  NotFound.tsx
+│  ├─ dashboard/        # KpiCard, FunnelBars, FonteChart, DealsTable, MonthPicker…
+│  ├─ layout/DashboardLayout.tsx
+│  └─ ui/               # shadcn/ui (Radix)
+├─ contexts/AuthContext.tsx
+└─ integrations/supabase/{client,types}.ts
+supabase/
+├─ schema.sql           # crie as tabelas (rode primeiro)
+└─ seed.sql             # dados de exemplo p/ o banco (rode depois; GERADO)
+scripts/generate-demo-data.mjs   # gera sampleData.ts + seed.sql (sincronizados)
 ```
 
-## 🛠️ Construindo uma página (o fluxo)
+## 🛠️ Estendendo (ex.: preencher a página Metas)
 
-1. Crie um hook de dados em `src/hooks/`, por exemplo `useVendas.ts`, que busca do
-   Supabase com TanStack Query:
+1. Crie um hook de dados em `src/hooks/` (siga o padrão de `useNegocios.ts`).
+2. Ponha a conta em `src/lib/kpis.ts` (função pura, fácil de testar).
+3. Na página, troque o `<SectionPlaceholder />` pelos seus cards/gráficos.
+4. Item novo no menu? Edite `navItems` em `src/components/dashboard/Sidebar.tsx`
+   e adicione a rota em `src/App.tsx`.
 
-   ```ts
-   import { useQuery } from "@tanstack/react-query";
-   import { supabase } from "@/integrations/supabase/client";
+## 🎨 Trocando a identidade
 
-   export function useVendas() {
-     return useQuery({
-       queryKey: ["vendas"],
-       queryFn: async () => {
-         const { data, error } = await supabase.from("vendas").select("*");
-         if (error) throw error;
-         return data;
-       },
-     });
-   }
-   ```
+- **Cores:** tokens `--brand-*` em `src/index.css` (`:root` e `.dark`) + `brand.*`
+  em `tailwind.config.ts`. Tudo deriva daí.
+- **Fontes:** `index.html` (Google Fonts) + `tailwind.config.ts`.
+- **Nome/logo:** `index.html` e o topo do `Sidebar.tsx`.
 
-2. Na página (ex.: `src/pages/Index.tsx`), troque os `<SectionPlaceholder />`
-   pelos seus componentes reais (cards de KPI, gráficos do **Recharts**, tabelas…).
-3. Precisa de um item novo no menu? Adicione em `navItems` no `Sidebar.tsx` e crie
-   a rota correspondente em `App.tsx`.
+## ☁️ Deploy (Vercel/Netlify/…)
 
-## 🎨 Trocando a identidade visual
-
-- **Cores:** edite os tokens `--brand-*` em `src/index.css` (blocos `:root` e `.dark`)
-  e os valores `brand.*` em `tailwind.config.ts`. Todo o resto (cards, gradientes,
-  glows) deriva daí.
-- **Fontes:** definidas no `index.html` (Google Fonts) e mapeadas em `tailwind.config.ts`
-  (`font-display`, `font-sans`, `font-mono`).
-- **Nome/logo:** troque em `index.html` (título) e no cabeçalho do `Sidebar.tsx`.
+Framework **Vite** (build `npm run build`, saída `dist`). Adicione
+`VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` nas variáveis de ambiente do host.
 
 ---
 
-## ☁️ Deploy
+## 🔒 Segurança
 
-Funciona em qualquer host de site estático (Vercel, Netlify, Cloudflare Pages…).
-Na **Vercel**, por exemplo:
-
-1. Importe o repositório.
-2. Framework: **Vite** (build `npm run build`, saída `dist`).
-3. Em **Environment Variables**, adicione `VITE_SUPABASE_URL` e
-   `VITE_SUPABASE_PUBLISHABLE_KEY` (as mesmas do seu `.env`).
-4. Deploy.
+- Use **sempre** a chave `anon` (pública) no front. **Nunca** a `service_role`
+  (secreta) — ela ignora RLS e dá acesso total; fica só no backend/automação.
+- O `schema.sql` já liga **RLS** liberando leitura só para usuários autenticados.
+- O `.env` real está no `.gitignore`. Não commite credenciais.
 
 ---
 
-## 📄 Licença / uso
-
-Starter interno compartilhado como base para replicação. Adapte à vontade.
-Os dados, chaves e integrações são responsabilidade de quem implanta.
+Starter compartilhado como base para replicação. Adapte à vontade — dados, chaves
+e integrações são responsabilidade de quem implanta.
