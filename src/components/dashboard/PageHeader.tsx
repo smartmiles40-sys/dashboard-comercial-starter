@@ -16,8 +16,9 @@ interface PageHeaderProps {
 }
 
 /**
- * Cabeçalho de página padronizado: chip com ícone + eyebrow + título serif.
- * Reutilize no topo de cada página para manter o mesmo ritmo visual.
+ * Cabeçalho de página padronizado com a identidade
+ * "Se Tu For, Eu Vou! Viagens": chip lime + eyebrow + título serif Moret.
+ * Espelha o card-casca usado no resto do dashboard (teal glass).
  */
 export function PageHeader({ icon: Icon, eyebrow, title, titleAccent, children, className }: PageHeaderProps) {
   return (

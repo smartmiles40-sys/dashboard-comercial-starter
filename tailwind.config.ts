@@ -15,11 +15,11 @@ export default {
     extend: {
       fontFamily: {
         sans: ["Outfit", "system-ui", "-apple-system", "sans-serif"],
-        display: ["Fraunces", "Georgia", "serif"],
+        display: ["moret-variable", "Moret", "Georgia", "serif"],
         mono: ["JetBrains Mono", "ui-monospace", "monospace"],
       },
       colors: {
-        /* Tokens crus da paleta de exemplo (troque pelos da sua marca).
+        /* Tokens crus da marca "Se Tu For, Eu Vou! Viagens".
            Prefixo brand- para NÃO colidir com os shades nativos do Tailwind
            (lime-400, lime-500 etc. seguem funcionando). */
         brand: {

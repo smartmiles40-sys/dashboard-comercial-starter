@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expedições · Soft Bento — Se Tu For, Eu Vou</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #FAF7F2; --paper-2: #F2EDE4; --paper-3: #ECE6D7;
+    --ink: #2A2924; --ink-soft: #6A655B; --ink-dim: #9A9285;
+    --terracotta: #C4694C; --terracotta-soft: #E8A98E;
+    --sage: #7A9A7A; --sage-soft: #B4C9A8;
+    --dusty: #6B8CAE; --dusty-soft: #A8C0D8;
+    --ochre: #D4A24C; --ochre-soft: #F2D9A3;
+  }
+  body { background: var(--paper); color: var(--ink); font-family: 'Inter Tight', sans-serif; }
+  .serif { font-family: 'Instrument Serif', serif; }
+  .mono { font-family: 'JetBrains Mono', monospace; font-feature-settings: "tnum"; }
+  .tnum { font-variant-numeric: tabular-nums; }
+
+  .bento { background: white; border-radius: 24px; padding: 28px; box-shadow: 0 1px 0 rgba(0,0,0,0.04), 0 1px 3px rgba(0,0,0,0.03); transition: all .35s cubic-bezier(.22,1,.36,1); border: 1px solid rgba(0,0,0,0.04); }
+  .bento:hover { transform: translateY(-2px); box-shadow: 0 8px 24px -8px rgba(0,0,0,0.08); }
+  .bento.terra { background: var(--terracotta-soft); }
+  .bento.sage  { background: var(--sage-soft); }
+  .bento.dusty { background: var(--dusty-soft); }
+  .bento.ochre { background: var(--ochre-soft); }
+  .bento.cream { background: var(--paper-2); }
+
+  .hero-num {
+    font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400;
+    letter-spacing: -0.04em; line-height: 0.85;
+  }
+  .ring-track { stroke: rgba(0,0,0,0.08); }
+  .ring-fill { transition: stroke-dasharray 1s ease; }
+  .pin { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; background: rgba(0,0,0,0.06); color: var(--ink-soft); }
+  .pin .dot { width: 6px; height: 6px; border-radius: 999px; }
+</style>
+</head>
+<body class="min-h-screen">
+
+<div class="max-w-7xl mx-auto px-6 lg:px-10 py-12">
+
+  <!-- HEADER -->
+  <header class="mb-10 flex items-end justify-between">
+    <div>
+      <p class="mono text-xs tracking-widest uppercase mb-4" style="color:var(--ink-dim)">Expedições · calendário 2027</p>
+      <h1 class="serif italic" style="font-size:clamp(64px,9vw,128px); line-height:0.92; letter-spacing:-0.03em">
+        Para onde<br/>vamos juntos.
+      </h1>
+    </div>
+    <div class="hidden md:flex gap-2 text-xs">
+      <button class="px-4 py-2 rounded-full bg-white border" style="border-color:rgba(0,0,0,0.08)">Todas · 8</button>
+      <button class="px-4 py-2 rounded-full" style="background:var(--ink); color:var(--paper)">Com vagas · 8</button>
+    </div>
+  </header>
+
+  <!-- BENTO GRID -->
+  <section class="grid grid-cols-1 md:grid-cols-6 gap-4 auto-rows-[140px]">
+
+    <!-- Hero: Vagas disponíveis (4 col × 2 row) -->
+    <div class="bento ochre md:col-span-3 md:row-span-2 flex flex-col justify-between">
+      <div>
+        <p class="text-[11px] uppercase tracking-widest font-semibold" style="color:var(--ink-soft)">Vagas disponíveis · 2027</p>
+        <p class="serif italic mt-2" style="font-size:24px; color:var(--ink-soft)">de 160 assentos totais</p>
+      </div>
+      <div class="hero-num" style="font-size:clamp(120px,16vw,220px); color:var(--ink)">65</div>
+      <div class="flex items-center gap-3">
+        <div class="flex-1 h-1.5 rounded-full" style="background:rgba(0,0,0,0.1)">
+          <div class="h-full rounded-full" style="background:var(--ink); width:41%"></div>
+        </div>
+        <span class="mono text-xs font-semibold tnum">41%</span>
+      </div>
+    </div>
+
+    <!-- Expedições abertas -->
+    <div class="bento md:col-span-2 flex flex-col justify-between">
+      <p class="text-[11px] uppercase tracking-widest font-semibold" style="color:var(--ink-soft)">Expedições abertas</p>
+      <div class="flex items-baseline gap-3">
+        <span class="hero-num" style="font-size:84px">08</span>
+        <span class="text-sm" style="color:var(--ink-soft)">grupos de 20</span>
+      </div>
+    </div>
+
+    <!-- Confirmadas -->
+    <div class="bento sage md:col-span-1 flex flex-col justify-between">
+      <p class="text-[10px] uppercase tracking-widest font-semibold" style="color:var(--ink-soft)">Confirmadas</p>
+      <div class="hero-num" style="font-size:54px">95</div>
+    </div>
+
+    <!-- Receita -->
+    <div class="bento terra md:col-span-2 flex flex-col justify-between">
+      <p class="text-[11px] uppercase tracking-widest font-semibold" style="color:var(--ink)">Próxima saída</p>
+      <div>
+        <p class="serif italic" style="font-size:30px; line-height:1; color:var(--ink)">Patagônia</p>
+        <p class="mono text-xs mt-1.5" style="color:var(--ink)">12 jan 2027 · em 237 dias</p>
+      </div>
+    </div>
+
+    <!-- Donut de ocupação geral -->
+    <div class="bento md:col-span-1 flex items-center justify-center">
+      <svg viewBox="0 0 100 100" class="w-full h-full">
+        <circle cx="50" cy="50" r="42" fill="none" stroke-width="8" class="ring-track"/>
+        <circle cx="50" cy="50" r="42" fill="none" stroke="var(--terracotta)" stroke-width="8" stroke-linecap="round"
+                stroke-dasharray="155.6 263.9" transform="rotate(-90 50 50)"/>
+        <text x="50" y="52" text-anchor="middle" font-family="Instrument Serif" font-style="italic" font-size="22" fill="var(--ink)">59%</text>
+        <text x="50" y="65" text-anchor="middle" font-family="JetBrains Mono" font-size="6" fill="var(--ink-soft)">OCUPAÇÃO</text>
+      </svg>
+    </div>
+
+    <!-- Now the expedition cards -->
+
+    <!-- EXP 1 Patagônia (3 cols × 2 row) -->
+    <div class="bento md:col-span-3 md:row-span-2 flex flex-col justify-between" style="background:linear-gradient(135deg,#E8DFD0 0%, white 60%)">
+      <div class="flex justify-between items-start">
+        <div>
+          <p class="mono text-[10px] uppercase tracking-widest" style="color:var(--ink-dim)">№ 01 · Andes austrais</p>
+          <h3 class="serif italic mt-1" style="font-size:54px; line-height:1; color:var(--ink)">Patagônia</h3>
+          <p class="text-sm mt-1" style="color:var(--ink-soft)">Torres del Paine · Chile/Argentina</p>
+        </div>
+        <span class="pin"><span class="dot" style="background:var(--sage)"></span>6 vagas</span>
+      </div>
+      <div>
+        <div class="flex items-baseline gap-3 mb-2">
+          <span class="serif italic tnum" style="font-size:60px; line-height:1">14</span>
+          <span style="color:var(--ink-soft)">de 20 confirmados</span>
+        </div>
+        <div class="h-1.5 rounded-full" style="background:rgba(0,0,0,0.06)">
+          <div class="h-full rounded-full" style="background:var(--terracotta); width:70%"></div>
+        </div>
+        <p class="mono text-xs mt-3" style="color:var(--ink-soft)">12 — 22 jan 2027 · 10 dias</p>
+      </div>
+    </div>
+
+    <!-- EXP 2 Machu Picchu (3 cols × 2 row) -->
+    <div class="bento terra md:col-span-3 md:row-span-2 flex flex-col justify-between">
+      <div class="flex justify-between items-start">
+        <div>
+          <p class="mono text-[10px] uppercase tracking-widest" style="color:var(--ink)">№ 02 · Trilha Inca</p>
+          <h3 class="serif italic mt-1" style="font-size:54px; line-height:1; color:var(--ink)">Machu Picchu</h3>
+          <p class="text-sm mt-1" style="color:var(--ink)">Cusco → Aguas Calientes · Peru</p>
+        </div>
+        <span class="pin" style="background:var(--ink); color:var(--paper)"><span class="dot bg-white"></span>últimas 2</span>
+      </div>
+      <div>
+        <div class="flex items-baseline gap-3 mb-2">
+          <span class="serif italic tnum" style="font-size:60px; line-height:1; color:var(--ink)">18</span>
+          <span style="color:var(--ink)">de 20 confirmados</span>
+        </div>
+        <div class="h-1.5 rounded-full" style="background:rgba(0,0,0,0.1)">
+          <div class="h-full rounded-full" style="background:var(--ink); width:90%"></div>
+        </div>
+        <p class="mono text-xs mt-3" style="color:var(--ink)">08 — 17 mar 2027 · 9 dias</p>
+      </div>
+    </div>
+
+    <!-- EXP 3 Atacama -->
+    <div class="bento md:col-span-2 flex flex-col justify-between">
+      <div class="flex justify-between items-start">
+        <div>
+          <p class="mono text-[10px] uppercase tracking-widest" style="color:var(--ink-dim)">№ 03</p>
+          <h3 class="serif italic mt-1" style="font-size:30px; line-height:1">Atacama</h3>
+        </div>
+        <span class="serif italic tnum" style="font-size:36px; color:var(--terracotta)">11</span>
+      </div>
+      <div>
+        <div class="h-1 rounded-full" style="background:rgba(0,0,0,0.06)"><div class="h-full rounded-full" style="background:var(--terracotta); width:45%"></div></div>
+        <p class="mono text-[11px] mt-2" style="color:var(--ink-soft)">14 — 21 abr 2027 · 9/20</p>
+      </div>
+    </div>
+
+    <!-- EXP 4 Chapada -->
+    <div class="bento sage md:col-span-2 flex flex-col justify-between">
+      <div class="flex justify-between items-start">
+        <div>
+          <p class="mono text-[10px] uppercase tracking-widest" style="color:var(--ink)">№ 04</p>
+          <h3 class="serif italic mt-1" style="font-size:30px; line-height:1">Chapada</h3>
+        </div>
+        <span class="serif italic tnum" style="font-size:36px; color:var(--ink)">04</span>
+      </div>
+      <div>
+        <div class="h-1 rounded-full" style="background:rgba(0,0,0,0.15)"><div class="h-full rounded-full" style="background:var(--ink); width:80%"></div></div>
+        <p class="mono text-[11px] mt-2" style="color:var(--ink)">20 — 27 mai 2027 · 16/20</p>
+      </div>
+    </div>
+
+    <!-- EXP 5 Marrocos -->
+    <div class="bento ochre md:col-span-2 flex flex-col justify-between">
+      <div class="flex justify-between items-start">
+        <div>
+          <p class="mono text-[10px] uppercase tracking-widest" style="color:var(--ink)">№ 05</p>
+          <h3 class="serif italic mt-1" style="font-size:30px; line-height:1">Marrocos</h3>
+        </div>
+        <span class="serif italic tnum" style="font-size:36px; color:var(--ink)">09</span>
+      </div>
+      <div>
+        <div class="h-1 rounded-full" style="background:rgba(0,0,0,0.15)"><div class="h-full rounded-full" style="background:var(--ink); width:55%"></div></div>
+        <p class="mono text-[11px] mt-2" style="color:var(--ink)">03 — 13 jul 2027 · 11/20</p>
+      </div>
+    </div>
+
+    <!-- EXP 6 Islândia -->
+    <div class="bento dusty md:col-span-2 flex flex-col justify-between">
+      <div class="flex justify-between items-start">
+        <div>
+          <p class="mono text-[10px] uppercase tracking-widest" style="color:var(--ink)">№ 06</p>
+          <h3 class="serif italic mt-1" style="font-size:30px; line-height:1">Islândia</h3>
+        </div>
+        <span class="serif italic tnum" style="font-size:36px; color:var(--ink)">14</span>
+      </div>
+      <div>
+        <div class="h-1 rounded-full" style="background:rgba(0,0,0,0.15)"><div class="h-full rounded-full" style="background:var(--ink); width:30%"></div></div>
+        <p class="mono text-[11px] mt-2" style="color:var(--ink)">15 — 25 ago 2027 · 6/20</p>
+      </div>
+    </div>
+
+    <!-- EXP 7 Nepal -->
+    <div class="bento md:col-span-2 flex flex-col justify-between">
+      <div class="flex justify-between items-start">
+        <div>
+          <p class="mono text-[10px] uppercase tracking-widest" style="color:var(--ink-dim)">№ 07</p>
+          <h3 class="serif italic mt-1" style="font-size:30px; line-height:1">Nepal · EBC</h3>
+        </div>
+        <span class="serif italic tnum" style="font-size:36px; color:var(--terracotta)">07</span>
+      </div>
+      <div>
+        <div class="h-1 rounded-full" style="background:rgba(0,0,0,0.06)"><div class="h-full rounded-full" style="background:var(--terracotta); width:65%"></div></div>
+        <p class="mono text-[11px] mt-2" style="color:var(--ink-soft)">28 set — 14 out · 13/20</p>
+      </div>
+    </div>
+
+    <!-- EXP 8 Jordânia -->
+    <div class="bento cream md:col-span-2 flex flex-col justify-between">
+      <div class="flex justify-between items-start">
+        <div>
+          <p class="mono text-[10px] uppercase tracking-widest" style="color:var(--ink-dim)">№ 08</p>
+          <h3 class="serif italic mt-1" style="font-size:30px; line-height:1">Jordânia</h3>
+        </div>
+        <span class="serif italic tnum" style="font-size:36px; color:var(--dusty)">16</span>
+      </div>
+      <div>
+        <div class="h-1 rounded-full" style="background:rgba(0,0,0,0.08)"><div class="h-full rounded-full" style="background:var(--dusty); width:20%"></div></div>
+        <p class="mono text-[11px] mt-2" style="color:var(--ink-soft)">05 — 13 nov 2027 · 4/20</p>
+      </div>
+    </div>
+
+    <!-- Closing quote -->
+    <div class="bento md:col-span-2 flex items-center" style="background:var(--ink); color:var(--paper)">
+      <p class="serif italic text-xl leading-snug">"Se tu for, eu vou — e levo mais dezenove comigo."</p>
+    </div>
+
+  </section>
+
+  <footer class="mt-12 pt-6 border-t flex justify-between mono text-xs" style="border-color:rgba(0,0,0,0.08); color:var(--ink-dim)">
+    <p>Calendário 2027 · 8 expedições · 20 viajantes por grupo</p>
+    <p>Mockup 04 · Soft Bento</p>
+  </footer>
+</div>
+
+</body>
+</html>

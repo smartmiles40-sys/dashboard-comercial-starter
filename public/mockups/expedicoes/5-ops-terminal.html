@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expedições · Ops Terminal — Se Tu For, Eu Vou</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter+Tight:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0A0A0B; --panel: #0F1014; --panel-2: #14161C;
+    --line: rgba(255,255,255,0.06); --line-2: rgba(255,255,255,0.12);
+    --ink: #E4E7EE; --ink-soft: rgba(228,231,238,0.55); --ink-dim: rgba(228,231,238,0.3);
+    --cyan: #00D4FF; --amber: #FACC15; --pink: #F472B6; --green: #4ADE80; --red: #EF4444;
+  }
+  * { -webkit-font-smoothing: antialiased; }
+  body { background: var(--bg); color: var(--ink); font-family: 'JetBrains Mono', monospace; font-feature-settings: "tnum"; }
+  .sans { font-family: 'Inter Tight', sans-serif; }
+  .tnum { font-variant-numeric: tabular-nums; }
+
+  /* Scanline overlay */
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 99;
+    background: repeating-linear-gradient(180deg, rgba(255,255,255,0.015) 0 1px, transparent 1px 3px);
+    mix-blend-mode: overlay;
+  }
+  /* CRT glow */
+  body::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 98;
+    background: radial-gradient(ellipse 80% 60% at 50% 50%, transparent 60%, rgba(0,0,0,0.4) 100%);
+  }
+
+  .led { display: inline-block; width: 8px; height: 8px; border-radius: 999px; box-shadow: 0 0 8px currentColor; }
+  .led.green { background: var(--green); color: var(--green); animation: blink 2s ease-in-out infinite; }
+  .led.amber { background: var(--amber); color: var(--amber); }
+  .led.red { background: var(--red); color: var(--red); animation: blink 1s ease-in-out infinite; }
+  .led.cyan { background: var(--cyan); color: var(--cyan); }
+  @keyframes blink { 0%,60% { opacity:1 } 80% { opacity:0.3 } 100% { opacity:1 } }
+
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; }
+  .panel-h { padding: 8px 12px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-soft); }
+  .ticker { display: flex; gap: 32px; padding: 6px 0; white-space: nowrap; overflow: hidden; animation: scroll 40s linear infinite; }
+  @keyframes scroll { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+
+  .row { display: grid; grid-template-columns: 28px 1fr 90px 70px 60px 1fr 90px; gap: 12px; padding: 9px 12px; align-items: center; font-size: 12px; border-bottom: 1px solid var(--line); }
+  .row:hover { background: rgba(0,212,255,0.04); }
+  .row.head { background: var(--panel-2); color: var(--ink-soft); font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; }
+  .bar-track { display: flex; gap: 1px; height: 14px; }
+  .bar-cell { flex: 1; }
+  .bar-cell.f { background: var(--cyan); }
+  .bar-cell.crit { background: var(--red); }
+  .bar-cell.warn { background: var(--amber); }
+  .bar-cell.e { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); }
+
+  .ascii-num {
+    font-family: 'JetBrains Mono', monospace; font-weight: 300; letter-spacing: -0.04em;
+  }
+  .glow-cyan { color: var(--cyan); text-shadow: 0 0 12px rgba(0,212,255,0.5); }
+  .glow-amber { color: var(--amber); text-shadow: 0 0 12px rgba(250,204,21,0.4); }
+  .glow-pink { color: var(--pink); text-shadow: 0 0 12px rgba(244,114,182,0.4); }
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- TOP TICKER -->
+<div class="border-b" style="border-color:var(--line); background:#000">
+  <div class="ticker text-[11px]">
+    <span><span class="led green mr-2"></span>SYS · OK</span>
+    <span>2027/Q1 · OCUP 70%</span>
+    <span>2027/Q2 · OCUP 50%</span>
+    <span>2027/Q3 · OCUP 50%</span>
+    <span>2027/Q4 · OCUP 50%</span>
+    <span style="color:var(--red)">ALERT · MACHU PICCHU · ONLY 2 SEATS LEFT</span>
+    <span style="color:var(--amber)">WARN · CHAPADA · 80% FULL</span>
+    <span>NEXT DEPART · PATAGÔNIA · T-237D</span>
+    <span>TOTAL CAPACITY · 160 PAX</span>
+    <span>SEATS OPEN · 65</span>
+    <span>LOAD FACTOR · 59.4%</span>
+    <span><span class="led green mr-2"></span>SYS · OK</span>
+    <span>2027/Q1 · OCUP 70%</span>
+    <span>2027/Q2 · OCUP 50%</span>
+    <span>2027/Q3 · OCUP 50%</span>
+    <span>2027/Q4 · OCUP 50%</span>
+    <span style="color:var(--red)">ALERT · MACHU PICCHU · ONLY 2 SEATS LEFT</span>
+    <span style="color:var(--amber)">WARN · CHAPADA · 80% FULL</span>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 py-4">
+
+  <!-- TOP BAR -->
+  <header class="flex items-center justify-between py-3 border-b mb-4" style="border-color:var(--line)">
+    <div class="flex items-center gap-6">
+      <p class="text-xs"><span class="text-[var(--cyan)]">[</span> SETUFOR // EXP_OPS <span class="text-[var(--cyan)]">]</span></p>
+      <p class="text-xs" style="color:var(--ink-soft)">view: expedicoes_2027 // user: b.oliveira@setufor</p>
+    </div>
+    <div class="flex items-center gap-4 text-xs" style="color:var(--ink-soft)">
+      <span><span class="led green mr-2"></span>LIVE</span>
+      <span>2026-05-20 14:22:38 UTC-3</span>
+      <span class="text-[var(--cyan)]">v.0.4.2</span>
+    </div>
+  </header>
+
+  <!-- KPI ROW -->
+  <section class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-4">
+    <div class="panel">
+      <div class="panel-h"><span>EXPED · OPEN</span><span class="led green"></span></div>
+      <div class="p-4">
+        <p class="ascii-num glow-cyan tnum" style="font-size:48px; line-height:1">08</p>
+        <p class="text-[10px] mt-2" style="color:var(--ink-soft)">// total · 2027</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><span>CAPACITY</span><span style="color:var(--ink-dim)">PAX</span></div>
+      <div class="p-4">
+        <p class="ascii-num tnum" style="font-size:48px; line-height:1">160</p>
+        <p class="text-[10px] mt-2" style="color:var(--ink-soft)">// 8 grp × 20</p>
+      </div>
+    </div>
+    <div class="panel" style="border-color:var(--cyan)">
+      <div class="panel-h" style="color:var(--cyan)"><span>★ SEATS · LEFT</span><span class="led cyan"></span></div>
+      <div class="p-4">
+        <p class="ascii-num glow-cyan tnum" style="font-size:48px; line-height:1">65</p>
+        <p class="text-[10px] mt-2" style="color:var(--cyan)">// 41% open</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><span>BOOKED</span><span style="color:var(--ink-dim)">PAX</span></div>
+      <div class="p-4">
+        <p class="ascii-num glow-amber tnum" style="font-size:48px; line-height:1">95</p>
+        <p class="text-[10px] mt-2" style="color:var(--amber)">// load 59.4%</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><span>ALERT · CRITICAL</span><span class="led red"></span></div>
+      <div class="p-4">
+        <p class="ascii-num glow-pink tnum" style="font-size:48px; line-height:1">01</p>
+        <p class="text-[10px] mt-2" style="color:var(--pink)">// machu picchu</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN GRID -->
+  <div class="grid lg:grid-cols-[1fr_280px] gap-3 mb-4">
+
+    <!-- MANIFEST TABLE -->
+    <section class="panel">
+      <div class="panel-h">
+        <span>MANIFEST · DEPARTURES_2027.csv</span>
+        <span>[ filter: status=open ] · 8 rows</span>
+      </div>
+      <div>
+        <div class="row head">
+          <span>#</span>
+          <span>DESTINATION</span>
+          <span>DEPART</span>
+          <span>BOOKED</span>
+          <span>LEFT</span>
+          <span>OCCUPANCY</span>
+          <span class="text-right">STATUS</span>
+        </div>
+
+        <div class="row">
+          <span class="tnum" style="color:var(--ink-soft)">01</span>
+          <span><strong>PATAGONIA</strong> <span style="color:var(--ink-soft)">/ torres del paine</span></span>
+          <span class="tnum">2027-01-12</span>
+          <span class="tnum">14/20</span>
+          <span class="tnum glow-cyan">06</span>
+          <span><div class="bar-track">
+            <div class="bar-cell f"></div><div class="bar-cell f"></div><div class="bar-cell f"></div><div class="bar-cell f"></div><div class="bar-cell f"></div>
+            <div class="bar-cell f"></div><div class="bar-cell f"></div><div class="bar-cell f"></div><div class="bar-cell f"></div><div class="bar-cell f"></div>
+            <div class="bar-cell f"></div><div class="bar-cell f"></div><div class="bar-cell f"></div><div class="bar-cell f"></div>
+            <div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div>
+          </div></span>
+          <span class="text-right"><span class="led green mr-1.5"></span><span style="color:var(--green)">BOARDING</span></span>
+        </div>
+
+        <div class="row" style="background:rgba(239,68,68,0.05)">
+          <span class="tnum" style="color:var(--ink-soft)">02</span>
+          <span><strong>MACHU PICCHU</strong> <span style="color:var(--ink-soft)">/ trilha inca</span></span>
+          <span class="tnum">2027-03-08</span>
+          <span class="tnum">18/20</span>
+          <span class="tnum" style="color:var(--red)">02</span>
+          <span><div class="bar-track">
+            <div class="bar-cell crit"></div><div class="bar-cell crit"></div><div class="bar-cell crit"></div><div class="bar-cell crit"></div><div class="bar-cell crit"></div>
+            <div class="bar-cell crit"></div><div class="bar-cell crit"></div><div class="bar-cell crit"></div><div class="bar-cell crit"></div><div class="bar-cell crit"></div>
+            <div class="bar-cell crit"></div><div class="bar-cell crit"></div><div class="bar-cell crit"></div><div class="bar-cell crit"></div><div class="bar-cell crit"></div>
+            <div class="bar-cell crit"></div><div class="bar-cell crit"></div><div class="bar-cell crit"></div>
+            <div class="bar-cell e"></div><div class="bar-cell e"></div>
+          </div></span>
+          <span class="text-right"><span class="led red mr-1.5"></span><span style="color:var(--red)">FINAL_CALL</span></span>
+        </div>
+
+        <div class="row">
+          <span class="tnum" style="color:var(--ink-soft)">03</span>
+          <span><strong>ATACAMA</strong> <span style="color:var(--ink-soft)">/ san pedro</span></span>
+          <span class="tnum">2027-04-14</span>
+          <span class="tnum">09/20</span>
+          <span class="tnum glow-cyan">11</span>
+          <span><div class="bar-track">
+            <div class="bar-cell f"></div><div class="bar-cell f"></div><div class="bar-cell f"></div><div class="bar-cell f"></div><div class="bar-cell f"></div>
+            <div class="bar-cell f"></div><div class="bar-cell f"></div><div class="bar-cell f"></div><div class="bar-cell f"></div>
+            <div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div>
+          </div></span>
+          <span class="text-right"><span class="led green mr-1.5"></span><span style="color:var(--green)">OPEN</span></span>
+        </div>
+
+        <div class="row" style="background:rgba(250,204,21,0.04)">
+          <span class="tnum" style="color:var(--ink-soft)">04</span>
+          <span><strong>CHAPADA DIAMANTINA</strong> <span style="color:var(--ink-soft)">/ vale do pati</span></span>
+          <span class="tnum">2027-05-20</span>
+          <span class="tnum">16/20</span>
+          <span class="tnum glow-amber">04</span>
+          <span><div class="bar-track">
+            <div class="bar-cell warn"></div><div class="bar-cell warn"></div><div class="bar-cell warn"></div><div class="bar-cell warn"></div><div class="bar-cell warn"></div>
+            <div class="bar-cell warn"></div><div class="bar-cell warn"></div><div class="bar-cell warn"></div><div class="bar-cell warn"></div><div class="bar-cell warn"></div>
+            <div class="bar-cell warn"></div><div class="bar-cell warn"></div><div class="bar-cell warn"></div><div class="bar-cell warn"></div><div class="bar-cell warn"></div><div class="bar-cell warn"></div>
+            <div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div>
+          </div></span>
+          <span class="text-right"><span class="led amber mr-1.5"></span><span style="color:var(--amber)">FILLING</span></span>
+        </div>
+
+        <div class="row">
+          <span class="tnum" style="color:var(--ink-soft)">05</span>
+          <span><strong>MARROCOS</strong> <span style="color:var(--ink-soft)">/ atlas & saara</span></span>
+          <span class="tnum">2027-07-03</span>
+          <span class="tnum">11/20</span>
+          <span class="tnum glow-cyan">09</span>
+          <span><div class="bar-track">
+            <div class="bar-cell f"></div><div class="bar-cell f"></div><div class="bar-cell f"></div><div class="bar-cell f"></div><div class="bar-cell f"></div>
+            <div class="bar-cell f"></div><div class="bar-cell f"></div><div class="bar-cell f"></div><div class="bar-cell f"></div><div class="bar-cell f"></div>
+            <div class="bar-cell f"></div>
+            <div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div>
+          </div></span>
+          <span class="text-right"><span class="led green mr-1.5"></span><span style="color:var(--green)">OPEN</span></span>
+        </div>
+
+        <div class="row">
+          <span class="tnum" style="color:var(--ink-soft)">06</span>
+          <span><strong>ISLÂNDIA</strong> <span style="color:var(--ink-soft)">/ anel sul</span></span>
+          <span class="tnum">2027-08-15</span>
+          <span class="tnum">06/20</span>
+          <span class="tnum glow-cyan">14</span>
+          <span><div class="bar-track">
+            <div class="bar-cell f"></div><div class="bar-cell f"></div><div class="bar-cell f"></div><div class="bar-cell f"></div><div class="bar-cell f"></div><div class="bar-cell f"></div>
+            <div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div>
+          </div></span>
+          <span class="text-right"><span class="led cyan mr-1.5"></span><span style="color:var(--cyan)">EARLY</span></span>
+        </div>
+
+        <div class="row">
+          <span class="tnum" style="color:var(--ink-soft)">07</span>
+          <span><strong>NEPAL</strong> <span style="color:var(--ink-soft)">/ everest base camp</span></span>
+          <span class="tnum">2027-09-28</span>
+          <span class="tnum">13/20</span>
+          <span class="tnum glow-cyan">07</span>
+          <span><div class="bar-track">
+            <div class="bar-cell f"></div><div class="bar-cell f"></div><div class="bar-cell f"></div><div class="bar-cell f"></div><div class="bar-cell f"></div>
+            <div class="bar-cell f"></div><div class="bar-cell f"></div><div class="bar-cell f"></div><div class="bar-cell f"></div><div class="bar-cell f"></div>
+            <div class="bar-cell f"></div><div class="bar-cell f"></div><div class="bar-cell f"></div>
+            <div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div>
+          </div></span>
+          <span class="text-right"><span class="led green mr-1.5"></span><span style="color:var(--green)">BOARDING</span></span>
+        </div>
+
+        <div class="row">
+          <span class="tnum" style="color:var(--ink-soft)">08</span>
+          <span><strong>JORDÂNIA</strong> <span style="color:var(--ink-soft)">/ petra & wadi rum</span></span>
+          <span class="tnum">2027-11-05</span>
+          <span class="tnum">04/20</span>
+          <span class="tnum glow-cyan">16</span>
+          <span><div class="bar-track">
+            <div class="bar-cell f"></div><div class="bar-cell f"></div><div class="bar-cell f"></div><div class="bar-cell f"></div>
+            <div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div><div class="bar-cell e"></div>
+          </div></span>
+          <span class="text-right"><span class="led cyan mr-1.5"></span><span style="color:var(--cyan)">EARLY</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SIDEBAR PANELS -->
+    <div class="space-y-3">
+
+      <!-- Quarter occupancy -->
+      <section class="panel">
+        <div class="panel-h"><span>OCCUPANCY · BY QUARTER</span></div>
+        <div class="p-4 space-y-3 text-xs">
+          <div>
+            <div class="flex justify-between mb-1.5"><span>Q1 · jan-mar</span><span class="glow-amber tnum">70%</span></div>
+            <div class="h-1.5 rounded" style="background:rgba(255,255,255,0.06)"><div class="h-full rounded" style="background:var(--amber); width:70%"></div></div>
+            <p class="text-[10px] mt-1" style="color:var(--ink-soft)">2 exp · 8 vagas livres</p>
+          </div>
+          <div>
+            <div class="flex justify-between mb-1.5"><span>Q2 · abr-jun</span><span class="glow-cyan tnum">50%</span></div>
+            <div class="h-1.5 rounded" style="background:rgba(255,255,255,0.06)"><div class="h-full rounded" style="background:var(--cyan); width:50%"></div></div>
+            <p class="text-[10px] mt-1" style="color:var(--ink-soft)">2 exp · 15 vagas livres</p>
+          </div>
+          <div>
+            <div class="flex justify-between mb-1.5"><span>Q3 · jul-set</span><span class="glow-cyan tnum">42%</span></div>
+            <div class="h-1.5 rounded" style="background:rgba(255,255,255,0.06)"><div class="h-full rounded" style="background:var(--cyan); width:42%"></div></div>
+            <p class="text-[10px] mt-1" style="color:var(--ink-soft)">3 exp · 30 vagas livres</p>
+          </div>
+          <div>
+            <div class="flex justify-between mb-1.5"><span>Q4 · out-dez</span><span class="glow-cyan tnum">20%</span></div>
+            <div class="h-1.5 rounded" style="background:rgba(255,255,255,0.06)"><div class="h-full rounded" style="background:var(--cyan); width:20%"></div></div>
+            <p class="text-[10px] mt-1" style="color:var(--ink-soft)">1 exp · 16 vagas livres</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Console log -->
+      <section class="panel">
+        <div class="panel-h"><span>EVENT LOG · tail -f</span><span class="led green"></span></div>
+        <div class="p-3 text-[11px] leading-relaxed space-y-1" style="color:var(--ink-soft)">
+          <p><span style="color:var(--green)">14:22</span> seat_booked exp=02 pax=1 → 18/20</p>
+          <p><span style="color:var(--amber)">14:08</span> alert_filling exp=04 → 80%</p>
+          <p><span style="color:var(--green)">13:51</span> seat_booked exp=05 pax=2 → 11/20</p>
+          <p><span style="color:var(--cyan)">13:30</span> view_loaded exp=07 from=instagram</p>
+          <p><span style="color:var(--red)">12:14</span> alert_critical exp=02 → 90%</p>
+          <p><span style="color:var(--green)">11:48</span> seat_booked exp=07 pax=1 → 13/20</p>
+          <p><span style="color:var(--green)">11:02</span> seat_booked exp=01 pax=2 → 14/20</p>
+        </div>
+      </section>
+
+      <!-- Next departures -->
+      <section class="panel">
+        <div class="panel-h"><span>NEXT · 30 DIAS</span></div>
+        <div class="p-4 text-xs">
+          <p class="ascii-num glow-cyan tnum" style="font-size:28px; line-height:1">T-237d</p>
+          <p class="mt-2"><strong>PATAGONIA</strong></p>
+          <p class="text-[10px]" style="color:var(--ink-soft)">2027-01-12 · 6 vagas livres</p>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <footer class="border-t pt-3 flex justify-between text-[10px]" style="border-color:var(--line); color:var(--ink-dim)">
+    <p>EOF · EXPED_2027 · 8 rows shown · 65 seats available</p>
+    <p>MOCKUP 05 · OPS_TERMINAL</p>
+  </footer>
+</div>
+
+</body>
+</html>

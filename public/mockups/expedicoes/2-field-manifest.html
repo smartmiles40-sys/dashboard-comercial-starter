@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expedições · Field Manifest — Se Tu For, Eu Vou</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter+Tight:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F1ECDE; --paper-2: #E8E1CB; --ink: #1A1A1A; --ink-soft: #5B5443;
+    --red: #B8431A; --olive: #4D5D2C; --ochre: #C99B47; --teal: #2D5A5A;
+  }
+  body { font-family: 'Inter Tight', sans-serif; background: var(--paper); color: var(--ink); }
+  .anton { font-family: 'Anton', sans-serif; letter-spacing: 0.02em; }
+  .typewriter { font-family: 'Special Elite', monospace; }
+  .mono { font-family: 'JetBrains Mono', monospace; font-feature-settings: "tnum"; }
+
+  /* Topographic background */
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.18;
+    background-image:
+      radial-gradient(ellipse 800px 600px at 20% 30%, transparent 30%, rgba(0,0,0,0.04) 30.5%, transparent 31%, rgba(0,0,0,0.04) 36%, transparent 36.5%, rgba(0,0,0,0.04) 42%, transparent 42.5%, rgba(0,0,0,0.04) 49%, transparent 49.5%, rgba(0,0,0,0.04) 57%, transparent 57.5%),
+      radial-gradient(ellipse 600px 400px at 80% 70%, transparent 20%, rgba(0,0,0,0.04) 20.5%, transparent 21%, rgba(0,0,0,0.04) 28%, transparent 28.5%, rgba(0,0,0,0.04) 36%, transparent 36.5%);
+  }
+
+  /* Paper noise */
+  body::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 100; opacity: 0.4; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.4  0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0.08 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  .stamp {
+    display: inline-block; border: 2.5px solid currentColor; padding: 4px 10px;
+    font-family: 'Anton', sans-serif; font-size: 14px; letter-spacing: 0.15em;
+    transform: rotate(-3deg); position: relative;
+  }
+  .stamp.skew { transform: rotate(2deg); }
+  .perf { background-image: radial-gradient(circle, var(--paper) 0 3px, transparent 3.5px); background-size: 16px 16px; background-position: 0 -8px; background-repeat: repeat-x; }
+  .rule-double { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); height: 3px; }
+  .item-row { border-bottom: 1px dashed rgba(26,26,26,0.18); }
+  .item-row:last-child { border-bottom: none; }
+  .seat-bar {
+    height: 18px; background: repeating-linear-gradient(90deg, var(--ink) 0, var(--ink) 5px, transparent 5px, transparent 8px);
+  }
+</style>
+</head>
+<body class="min-h-screen relative">
+
+<div class="relative z-10 max-w-6xl mx-auto p-6 lg:p-12">
+
+  <!-- HEADER as field manifest -->
+  <header class="mb-12 relative">
+    <div class="flex items-start justify-between mb-6">
+      <div>
+        <p class="typewriter text-xs mb-3" style="color:var(--ink-soft)">DOC. № SF-2027/EXP — CLASSIFIED OPERATIONS</p>
+        <h1 class="anton uppercase" style="font-size:clamp(56px,9vw,128px); line-height:0.88; color:var(--ink)">
+          Manifesto<br/>de Expedições
+        </h1>
+        <p class="typewriter mt-4 text-sm max-w-md" style="color:var(--ink-soft)">
+          Calendário operacional 2027. Cada partida — vinte exploradores. Nem um a menos, nem um a mais.
+        </p>
+      </div>
+      <div class="text-right">
+        <span class="stamp" style="color:var(--red)">VOL. III</span>
+        <p class="typewriter text-[11px] mt-3" style="color:var(--ink-soft)">Atualizado · 20 mai 2026</p>
+        <p class="typewriter text-[11px]" style="color:var(--ink-soft)">Operador · B. Oliveira</p>
+      </div>
+    </div>
+    <div class="rule-double mt-8"></div>
+  </header>
+
+  <!-- STATS as field summary -->
+  <section class="grid grid-cols-2 md:grid-cols-4 gap-0 mb-12 border" style="border-color:var(--ink); background:var(--paper-2)">
+    <div class="p-6 border-r" style="border-color:var(--ink)">
+      <p class="typewriter text-[10px] uppercase mb-2" style="color:var(--ink-soft)">i. Partidas abertas</p>
+      <p class="anton" style="font-size:64px; line-height:0.9">08</p>
+      <p class="typewriter text-[11px] mt-1" style="color:var(--ink-soft)">do total · 2027</p>
+    </div>
+    <div class="p-6 border-r" style="border-color:var(--ink)">
+      <p class="typewriter text-[10px] uppercase mb-2" style="color:var(--ink-soft)">ii. Assentos totais</p>
+      <p class="anton" style="font-size:64px; line-height:0.9">160</p>
+      <p class="typewriter text-[11px] mt-1" style="color:var(--ink-soft)">20 por grupo</p>
+    </div>
+    <div class="p-6 border-r" style="border-color:var(--ink); background:rgba(184,67,26,0.08)">
+      <p class="typewriter text-[10px] uppercase mb-2" style="color:var(--red)">iii. ★ Vagas disponíveis</p>
+      <p class="anton" style="font-size:64px; line-height:0.9; color:var(--red)">65</p>
+      <p class="typewriter text-[11px] mt-1" style="color:var(--ink-soft)">41% do calendário</p>
+    </div>
+    <div class="p-6">
+      <p class="typewriter text-[10px] uppercase mb-2" style="color:var(--ink-soft)">iv. Confirmadas</p>
+      <p class="anton" style="font-size:64px; line-height:0.9">95</p>
+      <div class="seat-bar mt-3 w-full opacity-50"></div>
+      <p class="typewriter text-[11px] mt-1" style="color:var(--ink-soft)">59% taxa de ocupação</p>
+    </div>
+  </section>
+
+  <!-- LEGEND -->
+  <div class="flex flex-wrap items-center gap-4 mb-6 typewriter text-[11px]" style="color:var(--ink-soft)">
+    <span class="flex items-center gap-2"><span class="stamp" style="color:var(--olive); font-size:10px; padding:2px 6px">VAGAS</span> mais de 8 livres</span>
+    <span class="flex items-center gap-2"><span class="stamp skew" style="color:var(--ochre); font-size:10px; padding:2px 6px">POUCAS</span> 4-7 livres</span>
+    <span class="flex items-center gap-2"><span class="stamp" style="color:var(--red); font-size:10px; padding:2px 6px">ÚLTIMAS</span> 1-3 livres</span>
+    <span class="ml-auto">► Toque numa linha para reservar</span>
+  </div>
+
+  <!-- MANIFEST TABLE -->
+  <section class="border" style="border-color:var(--ink); background:var(--paper-2)">
+    <div class="grid grid-cols-12 gap-3 px-5 py-3 typewriter text-[10px] uppercase border-b" style="border-color:var(--ink); background:var(--ink); color:var(--paper)">
+      <div class="col-span-1">№</div>
+      <div class="col-span-4">Destino & rota</div>
+      <div class="col-span-2">Partida</div>
+      <div class="col-span-1 text-center">Conf.</div>
+      <div class="col-span-3">Ocupação · grupo de 20</div>
+      <div class="col-span-1 text-right">Status</div>
+    </div>
+
+    <!-- Row 1 -->
+    <div class="item-row grid grid-cols-12 gap-3 px-5 py-5 items-center">
+      <div class="anton col-span-1" style="font-size:32px">01</div>
+      <div class="col-span-4">
+        <p class="anton text-xl uppercase">Patagônia · Torres del Paine</p>
+        <p class="typewriter text-[11px]" style="color:var(--ink-soft)">Puerto Natales → W Circuit · 10 dias</p>
+      </div>
+      <div class="col-span-2 typewriter text-sm">12 — 22 jan</div>
+      <div class="col-span-1 text-center anton text-2xl">14<span class="typewriter text-xs" style="color:var(--ink-soft)">/20</span></div>
+      <div class="col-span-3">
+        <div class="flex gap-[3px]">
+          <span class="h-5 flex-1" style="background:var(--ink)"></span><span class="h-5 flex-1" style="background:var(--ink)"></span><span class="h-5 flex-1" style="background:var(--ink)"></span><span class="h-5 flex-1" style="background:var(--ink)"></span><span class="h-5 flex-1" style="background:var(--ink)"></span>
+          <span class="h-5 flex-1" style="background:var(--ink)"></span><span class="h-5 flex-1" style="background:var(--ink)"></span><span class="h-5 flex-1" style="background:var(--ink)"></span><span class="h-5 flex-1" style="background:var(--ink)"></span><span class="h-5 flex-1" style="background:var(--ink)"></span>
+          <span class="h-5 flex-1" style="background:var(--ink)"></span><span class="h-5 flex-1" style="background:var(--ink)"></span><span class="h-5 flex-1" style="background:var(--ink)"></span><span class="h-5 flex-1" style="background:var(--ink)"></span>
+          <span class="h-5 flex-1 border" style="border-color:var(--ink)"></span><span class="h-5 flex-1 border" style="border-color:var(--ink)"></span><span class="h-5 flex-1 border" style="border-color:var(--ink)"></span><span class="h-5 flex-1 border" style="border-color:var(--ink)"></span><span class="h-5 flex-1 border" style="border-color:var(--ink)"></span><span class="h-5 flex-1 border" style="border-color:var(--ink)"></span>
+        </div>
+      </div>
+      <div class="col-span-1 text-right"><span class="stamp" style="color:var(--olive)">6 LIV</span></div>
+    </div>
+
+    <!-- Row 2 -->
+    <div class="item-row grid grid-cols-12 gap-3 px-5 py-5 items-center" style="background:rgba(184,67,26,0.05)">
+      <div class="anton col-span-1" style="font-size:32px">02</div>
+      <div class="col-span-4">
+        <p class="anton text-xl uppercase">Machu Picchu · Trilha Inca</p>
+        <p class="typewriter text-[11px]" style="color:var(--ink-soft)">Cusco → Aguas Calientes · 9 dias</p>
+      </div>
+      <div class="col-span-2 typewriter text-sm">08 — 17 mar</div>
+      <div class="col-span-1 text-center anton text-2xl">18<span class="typewriter text-xs" style="color:var(--ink-soft)">/20</span></div>
+      <div class="col-span-3">
+        <div class="flex gap-[3px]">
+          <span class="h-5 flex-1" style="background:var(--red)"></span><span class="h-5 flex-1" style="background:var(--red)"></span><span class="h-5 flex-1" style="background:var(--red)"></span><span class="h-5 flex-1" style="background:var(--red)"></span><span class="h-5 flex-1" style="background:var(--red)"></span>
+          <span class="h-5 flex-1" style="background:var(--red)"></span><span class="h-5 flex-1" style="background:var(--red)"></span><span class="h-5 flex-1" style="background:var(--red)"></span><span class="h-5 flex-1" style="background:var(--red)"></span><span class="h-5 flex-1" style="background:var(--red)"></span>
+          <span class="h-5 flex-1" style="background:var(--red)"></span><span class="h-5 flex-1" style="background:var(--red)"></span><span class="h-5 flex-1" style="background:var(--red)"></span><span class="h-5 flex-1" style="background:var(--red)"></span><span class="h-5 flex-1" style="background:var(--red)"></span><span class="h-5 flex-1" style="background:var(--red)"></span>
+          <span class="h-5 flex-1" style="background:var(--red)"></span><span class="h-5 flex-1" style="background:var(--red)"></span>
+          <span class="h-5 flex-1 border" style="border-color:var(--ink)"></span><span class="h-5 flex-1 border" style="border-color:var(--ink)"></span>
+        </div>
+      </div>
+      <div class="col-span-1 text-right"><span class="stamp" style="color:var(--red)">2 LIV</span></div>
+    </div>
+
+    <!-- Row 3 -->
+    <div class="item-row grid grid-cols-12 gap-3 px-5 py-5 items-center">
+      <div class="anton col-span-1" style="font-size:32px">03</div>
+      <div class="col-span-4">
+        <p class="anton text-xl uppercase">Deserto do Atacama</p>
+        <p class="typewriter text-[11px]" style="color:var(--ink-soft)">San Pedro · Vale da Lua · 7 dias</p>
+      </div>
+      <div class="col-span-2 typewriter text-sm">14 — 21 abr</div>
+      <div class="col-span-1 text-center anton text-2xl">09<span class="typewriter text-xs" style="color:var(--ink-soft)">/20</span></div>
+      <div class="col-span-3"><div class="seat-bar" style="width:45%"></div></div>
+      <div class="col-span-1 text-right"><span class="stamp" style="color:var(--olive)">11 LIV</span></div>
+    </div>
+
+    <!-- Row 4 -->
+    <div class="item-row grid grid-cols-12 gap-3 px-5 py-5 items-center">
+      <div class="anton col-span-1" style="font-size:32px">04</div>
+      <div class="col-span-4">
+        <p class="anton text-xl uppercase">Chapada Diamantina</p>
+        <p class="typewriter text-[11px]" style="color:var(--ink-soft)">Vale do Pati · Bahia · 8 dias</p>
+      </div>
+      <div class="col-span-2 typewriter text-sm">20 — 27 mai</div>
+      <div class="col-span-1 text-center anton text-2xl">16<span class="typewriter text-xs" style="color:var(--ink-soft)">/20</span></div>
+      <div class="col-span-3"><div class="seat-bar" style="width:80%"></div></div>
+      <div class="col-span-1 text-right"><span class="stamp skew" style="color:var(--ochre)">4 LIV</span></div>
+    </div>
+
+    <!-- Row 5 -->
+    <div class="item-row grid grid-cols-12 gap-3 px-5 py-5 items-center">
+      <div class="anton col-span-1" style="font-size:32px">05</div>
+      <div class="col-span-4">
+        <p class="anton text-xl uppercase">Marrocos · Atlas & Saara</p>
+        <p class="typewriter text-[11px]" style="color:var(--ink-soft)">Marrakech → Erg Chebbi · 11 dias</p>
+      </div>
+      <div class="col-span-2 typewriter text-sm">03 — 13 jul</div>
+      <div class="col-span-1 text-center anton text-2xl">11<span class="typewriter text-xs" style="color:var(--ink-soft)">/20</span></div>
+      <div class="col-span-3"><div class="seat-bar" style="width:55%"></div></div>
+      <div class="col-span-1 text-right"><span class="stamp" style="color:var(--olive)">9 LIV</span></div>
+    </div>
+
+    <!-- Row 6 -->
+    <div class="item-row grid grid-cols-12 gap-3 px-5 py-5 items-center">
+      <div class="anton col-span-1" style="font-size:32px">06</div>
+      <div class="col-span-4">
+        <p class="anton text-xl uppercase">Islândia · Anel Sul</p>
+        <p class="typewriter text-[11px]" style="color:var(--ink-soft)">Reykjavík → Jökulsárlón · 10 dias</p>
+      </div>
+      <div class="col-span-2 typewriter text-sm">15 — 25 ago</div>
+      <div class="col-span-1 text-center anton text-2xl">06<span class="typewriter text-xs" style="color:var(--ink-soft)">/20</span></div>
+      <div class="col-span-3"><div class="seat-bar" style="width:30%"></div></div>
+      <div class="col-span-1 text-right"><span class="stamp" style="color:var(--olive)">14 LIV</span></div>
+    </div>
+
+    <!-- Row 7 -->
+    <div class="item-row grid grid-cols-12 gap-3 px-5 py-5 items-center">
+      <div class="anton col-span-1" style="font-size:32px">07</div>
+      <div class="col-span-4">
+        <p class="anton text-xl uppercase">Nepal · Everest Base Camp</p>
+        <p class="typewriter text-[11px]" style="color:var(--ink-soft)">Kathmandu → EBC trek · 17 dias</p>
+      </div>
+      <div class="col-span-2 typewriter text-sm">28 set — 14 out</div>
+      <div class="col-span-1 text-center anton text-2xl">13<span class="typewriter text-xs" style="color:var(--ink-soft)">/20</span></div>
+      <div class="col-span-3"><div class="seat-bar" style="width:65%"></div></div>
+      <div class="col-span-1 text-right"><span class="stamp" style="color:var(--olive)">7 LIV</span></div>
+    </div>
+
+    <!-- Row 8 -->
+    <div class="item-row grid grid-cols-12 gap-3 px-5 py-5 items-center">
+      <div class="anton col-span-1" style="font-size:32px">08</div>
+      <div class="col-span-4">
+        <p class="anton text-xl uppercase">Jordânia · Petra & Wadi Rum</p>
+        <p class="typewriter text-[11px]" style="color:var(--ink-soft)">Amã → Mar Morto · 9 dias</p>
+      </div>
+      <div class="col-span-2 typewriter text-sm">05 — 13 nov</div>
+      <div class="col-span-1 text-center anton text-2xl">04<span class="typewriter text-xs" style="color:var(--ink-soft)">/20</span></div>
+      <div class="col-span-3"><div class="seat-bar" style="width:20%"></div></div>
+      <div class="col-span-1 text-right"><span class="stamp" style="color:var(--olive)">16 LIV</span></div>
+    </div>
+  </section>
+
+  <footer class="mt-12 pt-6 border-t-2 flex justify-between items-end typewriter text-xs" style="border-color:var(--ink); color:var(--ink-soft)">
+    <div>
+      <p>► Documento de campo · uso interno comercial</p>
+      <p class="mt-1">Se Tu For — Eu Vou! · 2027</p>
+    </div>
+    <span class="stamp skew" style="color:var(--teal)">MOCKUP 02</span>
+  </footer>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expedições · Aurora Editorial — Se Tu For, Eu Vou</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Inter+Tight:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0A0B1A; --bg-2: #0E0F1F;
+    --panel: rgba(255,255,255,0.025); --panel-2: rgba(255,255,255,0.04);
+    --line: rgba(255,255,255,0.06); --line-2: rgba(255,255,255,0.12);
+    --ink: #E8EAF0; --ink-soft: rgba(232,234,240,0.55); --ink-dim: rgba(232,234,240,0.28);
+    --indigo: #818CF8; --indigo-2: #6366F1;
+    --violet: #A78BFA; --violet-2: #8B5CF6;
+    --emerald: #34D399; --gold: #D4B583; --gold-2: #B89760;
+    --rose: #FB7185; --amber: #FBBF24;
+  }
+  * { -webkit-font-smoothing: antialiased; }
+  html, body { background: var(--bg); color: var(--ink); font-family: 'Inter Tight', sans-serif; }
+  .serif { font-family: 'Fraunces', serif; font-optical-sizing: auto; }
+  .mono { font-family: 'JetBrains Mono', monospace; font-feature-settings: "tnum"; }
+  .tnum { font-variant-numeric: tabular-nums; }
+
+  .aurora-ribbon {
+    position: fixed; inset: 0 0 auto 0; height: 1.5px; z-index: 50;
+    background: linear-gradient(90deg, transparent 0%, var(--indigo) 25%, var(--violet) 50%, var(--gold) 75%, transparent 100%);
+    background-size: 200% 100%; animation: aurora-flow 18s linear infinite; opacity: 0.7;
+  }
+  @keyframes aurora-flow { 0% {background-position:0% 0%} 100% {background-position:200% 0%} }
+  body::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 100;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.05 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    opacity: 0.5; mix-blend-mode: overlay;
+  }
+
+  .eyebrow { font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; font-weight: 600; color: var(--ink-dim); }
+  .eyebrow-roman { color: var(--gold); font-family: 'Fraunces', serif; font-style: italic; font-weight: 500; letter-spacing: 0.1em; }
+  .hero-numeral {
+    font-family: 'Fraunces', serif; font-variation-settings: "opsz" 144;
+    font-style: italic; font-weight: 350; line-height: 0.86; letter-spacing: -0.04em;
+    font-size: clamp(64px, 10vw, 180px);
+    background: linear-gradient(180deg, #FFFFFF 0%, #B8BCCD 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .panel { background: linear-gradient(180deg, var(--panel-2) 0%, var(--panel) 100%); border: 1px solid var(--line); border-radius: 18px; backdrop-filter: blur(8px); }
+  .divider-aurora { height: 1px; background: linear-gradient(90deg, transparent, var(--line-2), var(--gold), var(--line-2), transparent); }
+  .progress-track { height: 3px; background: var(--line); border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--indigo-2), var(--violet-2)); box-shadow: 0 0 12px rgba(99,102,241,0.5); }
+  .progress-fill.gold { background: linear-gradient(90deg, var(--gold-2), var(--gold)); box-shadow: 0 0 12px rgba(212,181,131,0.4); }
+  .progress-fill.emerald { background: linear-gradient(90deg, #10B981, var(--emerald)); }
+  .progress-fill.rose { background: linear-gradient(90deg, #E11D48, var(--rose)); }
+  .seat-dot { width: 8px; height: 8px; border-radius: 999px; }
+  .seat-filled { background: var(--indigo); box-shadow: 0 0 4px var(--indigo); }
+  .seat-empty { background: var(--line-2); }
+  .exp-card { transition: all .35s cubic-bezier(.22,1,.36,1); }
+  .exp-card:hover { transform: translateY(-3px); border-color: var(--line-2); }
+  .hero-glow {
+    position: absolute; inset: -40% -10% auto -10%; height: 600px; z-index: 0;
+    background:
+      radial-gradient(50% 60% at 25% 40%, rgba(99,102,241,0.18), transparent 60%),
+      radial-gradient(50% 60% at 75% 30%, rgba(139,92,246,0.22), transparent 60%),
+      radial-gradient(40% 50% at 50% 80%, rgba(212,181,131,0.07), transparent 70%);
+    filter: blur(50px); pointer-events: none;
+  }
+</style>
+</head>
+<body class="min-h-screen">
+
+<div class="aurora-ribbon"></div>
+
+<div class="flex">
+
+  <!-- Sidebar mock -->
+  <aside class="hidden lg:flex w-56 h-screen sticky top-0 flex-col px-3 py-5 border-r" style="border-color:var(--line)">
+    <div class="flex items-center gap-2.5 mb-8 px-2">
+      <div class="h-9 w-9 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,var(--indigo-2),var(--violet-2))">
+        <span class="text-sm font-black text-white">S</span>
+      </div>
+      <div>
+        <p class="text-sm font-extrabold tracking-tight">SETUFOR</p>
+        <p class="text-[9px] font-bold uppercase tracking-[0.2em]" style="color:var(--indigo)">EU VOU!</p>
+      </div>
+    </div>
+    <nav class="space-y-0.5">
+      <div class="text-[10px] uppercase tracking-widest opacity-40 px-3 mb-2">Painel</div>
+      <button class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold" style="color:var(--ink-soft)">Dashboard</button>
+      <button class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold" style="color:var(--ink-soft)">Metas</button>
+      <button class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold" style="color:var(--ink-soft)">Rank</button>
+      <button class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold" style="color:var(--ink-soft)">Plan. Comercial</button>
+      <button class="relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold" style="background:rgba(255,255,255,0.04)">
+        <div class="absolute left-0 top-[20%] bottom-[20%] w-[3px] rounded-r-full" style="background:linear-gradient(180deg,var(--gold),var(--violet))"></div>
+        <span>Expedições</span>
+        <span class="ml-auto text-[10px] px-1.5 py-0.5 rounded-full mono" style="background:rgba(212,181,131,0.15);color:var(--gold)">08</span>
+      </button>
+      <button class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold" style="color:var(--ink-soft)">Configurações</button>
+    </nav>
+  </aside>
+
+  <main class="flex-1 relative px-6 lg:px-12 py-10">
+    <div class="hero-glow"></div>
+
+    <!-- HERO -->
+    <header class="relative max-w-6xl mx-auto mb-14">
+      <div class="flex items-baseline gap-3 mb-3">
+        <span class="eyebrow-roman text-sm">§ Vol. III</span>
+        <span class="eyebrow">Operação 2027 · Mapa de expedições</span>
+      </div>
+      <div class="grid md:grid-cols-[1fr_auto] gap-6 items-end">
+        <div>
+          <h1 class="serif italic" style="font-weight:300; font-size:clamp(48px,7vw,96px); line-height:0.92; letter-spacing:-0.03em">
+            Oito jornadas<br/>em aberto.
+          </h1>
+          <p class="mt-5 max-w-lg text-[15px] leading-relaxed" style="color:var(--ink-soft)">
+            <span class="serif italic" style="color:var(--gold)">160</span> assentos no total, <span class="serif italic" style="color:var(--gold)">65</span> ainda esperando. Cada expedição é um grupo de 20 — o calendário 2027 está aberto para reservas.
+          </p>
+        </div>
+        <div class="flex flex-col items-end gap-1">
+          <span class="hero-numeral">65</span>
+          <p class="eyebrow mt-1">Vagas disponíveis · 2027</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- KPI strip -->
+    <section class="relative max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-3 mb-10">
+      <div class="panel p-5">
+        <p class="eyebrow mb-3">Expedições · abertas</p>
+        <p class="serif italic" style="font-size:48px; font-weight:400; line-height:1; color:var(--ink)">08</p>
+        <p class="text-xs mt-2" style="color:var(--ink-soft)">de 8 planejadas · todas 2027</p>
+      </div>
+      <div class="panel p-5">
+        <p class="eyebrow mb-3">Vagas · totais</p>
+        <p class="serif italic" style="font-size:48px; font-weight:400; line-height:1; color:var(--ink)">160</p>
+        <p class="text-xs mt-2" style="color:var(--ink-soft)">20 viajantes por grupo</p>
+      </div>
+      <div class="panel p-5" style="background:linear-gradient(180deg,rgba(212,181,131,0.08),rgba(212,181,131,0.02))">
+        <p class="eyebrow mb-3" style="color:var(--gold)">Disponíveis</p>
+        <p class="serif italic" style="font-size:48px; font-weight:400; line-height:1; color:var(--gold)">65</p>
+        <p class="text-xs mt-2" style="color:var(--ink-soft)">41% do calendário aberto</p>
+      </div>
+      <div class="panel p-5">
+        <p class="eyebrow mb-3">Vendidas</p>
+        <p class="serif italic" style="font-size:48px; font-weight:400; line-height:1; color:var(--ink)">95</p>
+        <div class="progress-track mt-3"><div class="progress-fill" style="width:59%"></div></div>
+        <p class="text-[10px] mono mt-2" style="color:var(--ink-soft)">59% do total</p>
+      </div>
+    </section>
+
+    <div class="divider-aurora max-w-6xl mx-auto mb-10"></div>
+
+    <!-- Expedições list -->
+    <section class="relative max-w-6xl mx-auto">
+      <div class="flex items-baseline justify-between mb-6">
+        <div>
+          <span class="eyebrow-roman text-xs">§ IV</span>
+          <h2 class="serif italic text-3xl mt-1" style="font-weight:400">Roteiro 2027</h2>
+        </div>
+        <div class="flex gap-2 text-[11px]">
+          <button class="px-3 py-1.5 rounded-full border" style="border-color:var(--gold);color:var(--gold)">Todas · 8</button>
+          <button class="px-3 py-1.5 rounded-full border" style="border-color:var(--line-2);color:var(--ink-soft)">Com vagas · 8</button>
+          <button class="px-3 py-1.5 rounded-full border" style="border-color:var(--line-2);color:var(--ink-soft)">Quase lotada · 1</button>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-4">
+
+        <!-- Card -->
+        <article class="exp-card panel p-6">
+          <div class="flex items-start justify-between mb-4">
+            <div>
+              <span class="eyebrow-roman text-xs">№ 01</span>
+              <h3 class="serif italic text-2xl mt-1" style="font-weight:500">Patagônia</h3>
+              <p class="text-xs mt-0.5" style="color:var(--ink-soft)">Torres del Paine · Chile / Argentina</p>
+            </div>
+            <span class="mono text-[10px] px-2 py-1 rounded-full" style="background:rgba(52,211,153,0.12);color:var(--emerald)">VAGAS · 6</span>
+          </div>
+          <div class="flex items-baseline gap-2 mb-3">
+            <span class="serif italic text-4xl tnum" style="font-weight:400">14</span>
+            <span style="color:var(--ink-dim)">/ 20</span>
+            <span class="ml-auto mono text-[11px]" style="color:var(--ink-soft)">12 — 22 jan 2027</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:70%"></div></div>
+          <div class="grid grid-cols-10 gap-1 mt-3">
+            <div class="seat-dot seat-filled"></div><div class="seat-dot seat-filled"></div><div class="seat-dot seat-filled"></div><div class="seat-dot seat-filled"></div><div class="seat-dot seat-filled"></div>
+            <div class="seat-dot seat-filled"></div><div class="seat-dot seat-filled"></div><div class="seat-dot seat-filled"></div><div class="seat-dot seat-filled"></div><div class="seat-dot seat-filled"></div>
+            <div class="seat-dot seat-filled"></div><div class="seat-dot seat-filled"></div><div class="seat-dot seat-filled"></div><div class="seat-dot seat-filled"></div>
+            <div class="seat-dot seat-empty"></div><div class="seat-dot seat-empty"></div><div class="seat-dot seat-empty"></div><div class="seat-dot seat-empty"></div><div class="seat-dot seat-empty"></div><div class="seat-dot seat-empty"></div>
+          </div>
+        </article>
+
+        <article class="exp-card panel p-6" style="border-color:rgba(251,113,133,0.25); background:linear-gradient(180deg,rgba(251,113,133,0.04),var(--panel))">
+          <div class="flex items-start justify-between mb-4">
+            <div>
+              <span class="eyebrow-roman text-xs">№ 02</span>
+              <h3 class="serif italic text-2xl mt-1" style="font-weight:500">Machu Picchu</h3>
+              <p class="text-xs mt-0.5" style="color:var(--ink-soft)">Trilha Inca · Peru</p>
+            </div>
+            <span class="mono text-[10px] px-2 py-1 rounded-full" style="background:rgba(251,113,133,0.15);color:var(--rose)">ÚLTIMAS · 2</span>
+          </div>
+          <div class="flex items-baseline gap-2 mb-3">
+            <span class="serif italic text-4xl tnum" style="font-weight:400">18</span>
+            <span style="color:var(--ink-dim)">/ 20</span>
+            <span class="ml-auto mono text-[11px]" style="color:var(--ink-soft)">08 — 17 mar 2027</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill rose" style="width:90%"></div></div>
+          <p class="text-[11px] mt-3" style="color:var(--rose)">— Saída quase fechada. Lista de espera aberta.</p>
+        </article>
+
+        <article class="exp-card panel p-6">
+          <div class="flex items-start justify-between mb-4">
+            <div>
+              <span class="eyebrow-roman text-xs">№ 03</span>
+              <h3 class="serif italic text-2xl mt-1" style="font-weight:500">Atacama</h3>
+              <p class="text-xs mt-0.5" style="color:var(--ink-soft)">San Pedro · Chile</p>
+            </div>
+            <span class="mono text-[10px] px-2 py-1 rounded-full" style="background:rgba(52,211,153,0.12);color:var(--emerald)">VAGAS · 11</span>
+          </div>
+          <div class="flex items-baseline gap-2 mb-3">
+            <span class="serif italic text-4xl tnum" style="font-weight:400">09</span>
+            <span style="color:var(--ink-dim)">/ 20</span>
+            <span class="ml-auto mono text-[11px]" style="color:var(--ink-soft)">14 — 21 abr 2027</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:45%"></div></div>
+        </article>
+
+        <article class="exp-card panel p-6">
+          <div class="flex items-start justify-between mb-4">
+            <div>
+              <span class="eyebrow-roman text-xs">№ 04</span>
+              <h3 class="serif italic text-2xl mt-1" style="font-weight:500">Chapada Diamantina</h3>
+              <p class="text-xs mt-0.5" style="color:var(--ink-soft)">Vale do Pati · Bahia</p>
+            </div>
+            <span class="mono text-[10px] px-2 py-1 rounded-full" style="background:rgba(212,181,131,0.15);color:var(--gold)">VAGAS · 4</span>
+          </div>
+          <div class="flex items-baseline gap-2 mb-3">
+            <span class="serif italic text-4xl tnum" style="font-weight:400">16</span>
+            <span style="color:var(--ink-dim)">/ 20</span>
+            <span class="ml-auto mono text-[11px]" style="color:var(--ink-soft)">20 — 27 mai 2027</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill gold" style="width:80%"></div></div>
+        </article>
+
+        <article class="exp-card panel p-6">
+          <div class="flex items-start justify-between mb-4">
+            <div>
+              <span class="eyebrow-roman text-xs">№ 05</span>
+              <h3 class="serif italic text-2xl mt-1" style="font-weight:500">Marrocos</h3>
+              <p class="text-xs mt-0.5" style="color:var(--ink-soft)">Atlas & Saara</p>
+            </div>
+            <span class="mono text-[10px] px-2 py-1 rounded-full" style="background:rgba(52,211,153,0.12);color:var(--emerald)">VAGAS · 9</span>
+          </div>
+          <div class="flex items-baseline gap-2 mb-3">
+            <span class="serif italic text-4xl tnum" style="font-weight:400">11</span>
+            <span style="color:var(--ink-dim)">/ 20</span>
+            <span class="ml-auto mono text-[11px]" style="color:var(--ink-soft)">03 — 13 jul 2027</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:55%"></div></div>
+        </article>
+
+        <article class="exp-card panel p-6">
+          <div class="flex items-start justify-between mb-4">
+            <div>
+              <span class="eyebrow-roman text-xs">№ 06</span>
+              <h3 class="serif italic text-2xl mt-1" style="font-weight:500">Islândia</h3>
+              <p class="text-xs mt-0.5" style="color:var(--ink-soft)">Anel Sul · Geysers e cascatas</p>
+            </div>
+            <span class="mono text-[10px] px-2 py-1 rounded-full" style="background:rgba(52,211,153,0.12);color:var(--emerald)">VAGAS · 14</span>
+          </div>
+          <div class="flex items-baseline gap-2 mb-3">
+            <span class="serif italic text-4xl tnum" style="font-weight:400">06</span>
+            <span style="color:var(--ink-dim)">/ 20</span>
+            <span class="ml-auto mono text-[11px]" style="color:var(--ink-soft)">15 — 25 ago 2027</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill emerald" style="width:30%"></div></div>
+        </article>
+
+        <article class="exp-card panel p-6">
+          <div class="flex items-start justify-between mb-4">
+            <div>
+              <span class="eyebrow-roman text-xs">№ 07</span>
+              <h3 class="serif italic text-2xl mt-1" style="font-weight:500">Nepal</h3>
+              <p class="text-xs mt-0.5" style="color:var(--ink-soft)">Everest Base Camp Trek</p>
+            </div>
+            <span class="mono text-[10px] px-2 py-1 rounded-full" style="background:rgba(52,211,153,0.12);color:var(--emerald)">VAGAS · 7</span>
+          </div>
+          <div class="flex items-baseline gap-2 mb-3">
+            <span class="serif italic text-4xl tnum" style="font-weight:400">13</span>
+            <span style="color:var(--ink-dim)">/ 20</span>
+            <span class="ml-auto mono text-[11px]" style="color:var(--ink-soft)">28 set — 14 out 2027</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:65%"></div></div>
+        </article>
+
+        <article class="exp-card panel p-6">
+          <div class="flex items-start justify-between mb-4">
+            <div>
+              <span class="eyebrow-roman text-xs">№ 08</span>
+              <h3 class="serif italic text-2xl mt-1" style="font-weight:500">Jordânia</h3>
+              <p class="text-xs mt-0.5" style="color:var(--ink-soft)">Petra & Wadi Rum</p>
+            </div>
+            <span class="mono text-[10px] px-2 py-1 rounded-full" style="background:rgba(52,211,153,0.12);color:var(--emerald)">VAGAS · 16</span>
+          </div>
+          <div class="flex items-baseline gap-2 mb-3">
+            <span class="serif italic text-4xl tnum" style="font-weight:400">04</span>
+            <span style="color:var(--ink-dim)">/ 20</span>
+            <span class="ml-auto mono text-[11px]" style="color:var(--ink-soft)">05 — 13 nov 2027</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill emerald" style="width:20%"></div></div>
+        </article>
+
+      </div>
+
+      <p class="serif italic text-center mt-12 max-w-2xl mx-auto text-2xl" style="color:var(--gold); font-weight:400">
+        "Se tu for, eu vou — mas vai mais cinco, mais dez, mais vinte."
+      </p>
+    </section>
+
+    <footer class="max-w-6xl mx-auto mt-16 pt-6 border-t flex justify-between text-[11px] mono" style="border-color:var(--line); color:var(--ink-dim)">
+      <p>EXP · 2027 · v.1</p>
+      <p>Mockup 01 · Aurora Editorial</p>
+    </footer>
+  </main>
+</div>
+
+</body>
+</html>

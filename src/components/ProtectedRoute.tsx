@@ -11,10 +11,9 @@ interface ProtectedRouteProps {
 export function ProtectedRoute({ children, adminOnly = false }: ProtectedRouteProps) {
   const { session, isAdmin, loading } = useAuth();
 
-  // Atalho de desenvolvimento: em `npm run dev` entra direto no dashboard, sem
-  // precisar de login — assim dá pra ver o esqueleto antes de configurar o Auth.
-  // `import.meta.env.DEV` é false no build de produção, então NÃO afeta o deploy.
-  // Quando o login já estiver pronto, remova estas duas linhas.
+  // TEMP (só dev): entra direto no dashboard sem login, pra visualização local.
+  // `import.meta.env.DEV` é false em build de produção -> NUNCA afeta o deploy.
+  // REMOVER antes de commitar/subir.
   if (import.meta.env.DEV) return <>{children}</>;
 
   if (loading) {

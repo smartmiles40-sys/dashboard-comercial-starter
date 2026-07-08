@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expedições · Painel SETUFOR</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --background: 230 25% 3%;
+    --foreground: 210 40% 98%;
+    --card: 232 30% 6%;
+    --primary: 250 85% 65%;
+    --muted: 232 28% 10%;
+    --muted-foreground: 220 15% 50%;
+    --accent: 232 28% 12%;
+    --border: 232 20% 12%;
+  }
+  html, body { background: hsl(var(--background)); color: hsl(var(--foreground)); font-family: 'Outfit', system-ui, sans-serif; overflow-x: hidden; }
+  .font-mono, .tabular-nums { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+    background:
+      radial-gradient(ellipse 80% 60% at 10% 20%, hsl(250 85% 65% / 0.06) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 50% at 90% 80%, hsl(280 70% 50% / 0.05) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 40% at 50% 50%, hsl(160 84% 44% / 0.03) 0%, transparent 60%);
+  }
+  body::after {
+    content: ""; position: fixed; inset: 0; z-index: -1; opacity: 0.025; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  }
+
+  @keyframes shimmer { 0% { background-position: -200% 0 } 100% { background-position: 200% 0 } }
+  .progress-bar { position: relative; overflow: hidden; border-radius: 99px; }
+  .progress-bar::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+    animation: shimmer 2.5s ease-in-out infinite;
+    background-size: 200% 100%;
+  }
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: translateY(0) } }
+  .animate-in-up { animation: fadeInUp .4s cubic-bezier(.16,1,.3,1) both; }
+
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: hsl(250 85% 65% / 0.15); border-radius: 99px; }
+
+  .kpi-card { transition: all .4s cubic-bezier(.22,1,.36,1); }
+  .kpi-card:hover { transform: translateY(-1px); border-color: hsl(232 20% 25%); }
+  .exp-card { transition: all .3s cubic-bezier(.22,1,.36,1); }
+  .exp-card:hover { border-color: hsl(250 85% 65% / 0.35); transform: translateY(-1px); }
+
+  .exp-body {
+    overflow: hidden;
+    transition: max-height .3s cubic-bezier(.22,1,.36,1), opacity .2s ease, margin-top .3s cubic-bezier(.22,1,.36,1), padding-top .3s ease;
+    max-height: 200px; opacity: 1;
+  }
+  .exp-card.collapsed .exp-body { max-height: 0; opacity: 0; margin-top: 0; padding-top: 0; }
+  .chevron { transition: transform .25s cubic-bezier(.22,1,.36,1); }
+  .exp-card.collapsed .chevron { transform: rotate(-90deg); }
+
+  .nav-active::before {
+    content: ""; position: absolute; left: 0; top: 20%; bottom: 20%; width: 3px;
+    border-radius: 0 4px 4px 0;
+    background: linear-gradient(180deg, hsl(250 85% 65%), hsl(280 70% 55%));
+    box-shadow: 0 0 12px hsl(250 85% 65% / 0.5);
+  }
+
+  .modal-backdrop { background: rgba(5, 6, 14, 0.7); backdrop-filter: blur(8px); }
+  .modal-panel {
+    background: hsl(232 30% 7%);
+    border: 1px solid hsl(232 20% 15%);
+    box-shadow: 0 30px 80px -20px rgba(0,0,0,0.8);
+  }
+
+  input, select { font-family: inherit; }
+  .input {
+    width: 100%; background: hsl(232 28% 9%);
+    border: 1px solid hsl(232 20% 15%); border-radius: 10px;
+    padding: 9px 12px; font-size: 13px; color: hsl(210 40% 98%);
+    outline: none; transition: border-color .15s, box-shadow .15s;
+  }
+  .input:focus { border-color: hsl(250 85% 65% / 0.5); box-shadow: 0 0 0 3px hsl(250 85% 65% / 0.1); }
+  .label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.18em; color: hsl(220 15% 55%); margin-bottom: 6px; display: block; }
+
+  .icon-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 24px; width: 24px; border-radius: 7px;
+    color: hsl(220 15% 55%);
+    transition: all .15s;
+  }
+  .icon-btn:hover { background: hsl(232 28% 14%); color: hsl(210 40% 98%); }
+
+  .empty-state {
+    border: 2px dashed hsl(232 20% 15%); border-radius: 16px;
+    padding: 36px 20px; text-align: center; color: hsl(220 15% 50%);
+  }
+</style>
+</head>
+<body class="min-h-screen">
+
+<div class="flex">
+
+  <!-- ───── Sidebar ───── -->
+  <aside class="fixed left-0 top-0 z-40 flex h-screen w-52 flex-col bg-card/60 backdrop-blur-2xl border-r border-white/[0.06]">
+    <div class="flex h-14 items-center px-4">
+      <div class="flex items-center gap-2.5">
+        <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-lg shadow-indigo-500/25">
+          <span class="text-xs font-black text-white">S</span>
+        </div>
+        <div>
+          <span class="text-xs font-extrabold tracking-tight">SETUFOR</span>
+          <p class="text-[8px] font-bold uppercase tracking-[0.2em] text-indigo-400/70 -mt-0.5">EU VOU!</p>
+        </div>
+      </div>
+    </div>
+    <div class="mx-4 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
+    <nav class="flex-1 space-y-0.5 px-2 pt-2 text-xs">
+      <a class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 font-semibold text-muted-foreground/60 hover:bg-accent/20">
+        <div class="flex h-6 w-6 items-center justify-center rounded-md bg-white/5"><svg class="h-3 w-3 opacity-70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div>
+        Dashboard
+      </a>
+      <a class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 font-semibold text-muted-foreground/60 hover:bg-accent/20">
+        <div class="flex h-6 w-6 items-center justify-center rounded-md bg-white/5"><svg class="h-3 w-3 opacity-70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div>
+        Metas
+      </a>
+      <a class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 font-semibold text-muted-foreground/60 hover:bg-accent/20">
+        <div class="flex h-6 w-6 items-center justify-center rounded-md bg-white/5"><svg class="h-3 w-3 opacity-70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></div>
+        Rank
+      </a>
+      <a class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 font-semibold text-muted-foreground/60 hover:bg-accent/20">
+        <div class="flex h-6 w-6 items-center justify-center rounded-md bg-white/5"><svg class="h-3 w-3 opacity-70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg></div>
+        Plan. Comercial
+      </a>
+      <a class="nav-active relative flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 font-semibold text-white bg-accent/40">
+        <div class="flex h-6 w-6 items-center justify-center rounded-md bg-gradient-to-br from-amber-400 to-orange-500 shadow-md shadow-amber-500/30">
+          <svg class="h-3 w-3 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m21 16-9 5-9-5"/><path d="m21 12-9 5-9-5"/><path d="M12 3 3 8l9 5 9-5-9-5z"/></svg>
+        </div>
+        Expedições
+        <span id="nav-count" class="ml-auto rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold text-amber-400 tabular-nums">08</span>
+      </a>
+      <a class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 font-semibold text-muted-foreground/60 hover:bg-accent/20">
+        <div class="flex h-6 w-6 items-center justify-center rounded-md bg-white/5"><svg class="h-3 w-3 opacity-70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+        Configurações
+      </a>
+    </nav>
+    <div class="p-2.5">
+      <div class="mx-2 mb-2 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
+      <div class="flex items-center gap-2 px-1">
+        <div class="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500/20 to-violet-500/20 ring-1 ring-indigo-500/20">
+          <span class="text-[10px] font-bold text-indigo-400">B</span>
+        </div>
+        <div><p class="truncate text-[11px] font-semibold">Bruno Oliveira</p></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ───── Main ───── -->
+  <main class="flex-1 ml-52 px-6 py-5">
+
+    <!-- Page header (compactado) -->
+    <header class="mb-4 animate-in-up flex items-end justify-between flex-wrap gap-3">
+      <div>
+        <p class="text-[10px] font-bold uppercase tracking-[0.18em]" style="color: hsl(220 15% 55%)">Operação 2027</p>
+        <h1 class="mt-0.5 text-2xl font-extrabold tracking-tight">Expedições</h1>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-toggle-all" class="flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-card/60 backdrop-blur-xl px-2.5 py-1.5 text-xs font-semibold hover:text-white hover:border-white/15 transition" style="color: hsl(220 15% 60%)">
+          <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          <span id="toggle-all-label">Minimizar todos</span>
+        </button>
+        <button id="btn-new" class="flex items-center gap-1.5 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 px-3 py-1.5 text-xs font-bold text-white shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 transition-all">
+          <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          Nova expedição
+        </button>
+      </div>
+    </header>
+
+    <!-- Divisória -->
+    <div class="h-px bg-gradient-to-r from-transparent via-white/[0.08] to-transparent mb-4"></div>
+
+    <!-- KPI ROW (compacto) -->
+    <section id="kpi-row" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 mb-3"></section>
+
+    <!-- Lista -->
+    <section id="lista" class="grid gap-2.5"></section>
+
+    <footer class="mt-3 pt-3 border-t border-white/[0.06] flex items-center justify-between text-[10px] font-mono" style="color: hsl(220 15% 40%)">
+      <p id="footer-stats">—</p>
+      <p>Mockup · linguagem do painel atual · CRUD local</p>
+    </footer>
+  </main>
+
+</div>
+
+<!-- ───── MODAL ───── -->
+<div id="modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+  <div class="modal-backdrop absolute inset-0" id="modal-backdrop"></div>
+  <div class="modal-panel relative w-full max-w-lg rounded-2xl p-6 animate-in-up">
+    <div class="flex items-start justify-between mb-5">
+      <div>
+        <p class="text-[10px] font-bold uppercase tracking-[0.18em]" style="color: hsl(220 15% 55%)">Calendário 2027</p>
+        <h2 id="modal-title" class="mt-1 text-xl font-extrabold tracking-tight">Nova expedição</h2>
+      </div>
+      <button id="modal-close" class="icon-btn" style="height:32px;width:32px;border-radius:8px">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <form id="form-exp" class="space-y-4">
+      <input type="hidden" id="f-id" />
+      <div>
+        <label class="label">Destino</label>
+        <input class="input" id="f-nome" placeholder="Ex: Patagônia" required maxlength="40" />
+      </div>
+      <div>
+        <label class="label">Subtítulo / rota</label>
+        <input class="input" id="f-rota" placeholder="Ex: Torres del Paine · Chile/Argentina" maxlength="60" />
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="label">Saída</label>
+          <input class="input" id="f-inicio" type="date" required />
+        </div>
+        <div>
+          <label class="label">Retorno</label>
+          <input class="input" id="f-fim" type="date" required />
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="label">Confirmados</label>
+          <input class="input tabular-nums" id="f-confirmados" type="number" min="0" max="100" value="0" required />
+          <p class="text-[10px] mt-1.5 font-mono" style="color: hsl(220 15% 40%)">Manual hoje · automático depois</p>
+        </div>
+        <div>
+          <label class="label">Capacidade</label>
+          <input class="input tabular-nums" id="f-capacidade" type="number" min="1" max="100" value="20" required />
+        </div>
+      </div>
+      <div>
+        <label class="label">Cor de destaque</label>
+        <div id="f-cor" class="grid grid-cols-6 gap-2">
+          <button type="button" data-cor="emerald" class="h-9 rounded-lg bg-gradient-to-br from-emerald-400 to-teal-500 ring-2 ring-transparent transition" title="Verde"></button>
+          <button type="button" data-cor="indigo"  class="h-9 rounded-lg bg-gradient-to-br from-indigo-400 to-violet-500 ring-2 ring-transparent transition" title="Indigo"></button>
+          <button type="button" data-cor="amber"   class="h-9 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 ring-2 ring-transparent transition" title="Âmbar"></button>
+          <button type="button" data-cor="sky"     class="h-9 rounded-lg bg-gradient-to-br from-sky-400 to-blue-500 ring-2 ring-transparent transition" title="Azul"></button>
+          <button type="button" data-cor="violet"  class="h-9 rounded-lg bg-gradient-to-br from-violet-400 to-purple-500 ring-2 ring-transparent transition" title="Roxo"></button>
+          <button type="button" data-cor="rose"    class="h-9 rounded-lg bg-gradient-to-br from-red-400 to-rose-500 ring-2 ring-transparent transition" title="Rosa"></button>
+        </div>
+      </div>
+      <div class="flex items-center justify-between pt-3 border-t border-white/[0.06]">
+        <button type="button" id="btn-delete" class="hidden text-xs font-semibold text-red-400/80 hover:text-red-400 transition flex items-center gap-1.5">
+          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="m19 6-1.5 14.5a2 2 0 0 1-2 1.5h-7a2 2 0 0 1-2-1.5L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          Excluir
+        </button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" id="btn-cancel" class="px-3 py-2 rounded-lg text-xs font-semibold transition" style="color: hsl(220 15% 55%)">Cancelar</button>
+          <button type="submit" class="flex items-center gap-2 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 px-3 py-2 text-xs font-bold text-white shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 transition-all">
+            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            <span id="btn-save-label">Salvar</span>
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // ─── Cores / paleta ───
+  const COR_MAP = {
+    emerald: { grad: 'from-emerald-400 to-teal-500',   glow: 'shadow-emerald-500/25', bar: 'from-emerald-400 to-teal-400',  badgeBg: 'bg-emerald-500/15', badgeText: 'text-emerald-300', ring: 'border-emerald-500/20' },
+    indigo:  { grad: 'from-indigo-400 to-violet-500',  glow: 'shadow-indigo-500/25',  bar: 'from-indigo-400 to-violet-500', badgeBg: 'bg-indigo-500/15',  badgeText: 'text-indigo-300',  ring: 'border-indigo-500/20' },
+    amber:   { grad: 'from-amber-400 to-orange-500',   glow: 'shadow-amber-500/25',   bar: 'from-amber-400 to-yellow-400',  badgeBg: 'bg-amber-500/15',   badgeText: 'text-amber-300',   ring: 'border-amber-500/20' },
+    sky:     { grad: 'from-sky-400 to-blue-500',       glow: 'shadow-sky-400/25',     bar: 'from-sky-400 to-blue-500',      badgeBg: 'bg-sky-500/15',     badgeText: 'text-sky-300',     ring: 'border-sky-500/20' },
+    violet:  { grad: 'from-violet-400 to-purple-500',  glow: 'shadow-violet-500/25',  bar: 'from-violet-400 to-purple-500', badgeBg: 'bg-violet-500/15',  badgeText: 'text-violet-300',  ring: 'border-violet-500/20' },
+    rose:    { grad: 'from-red-400 to-rose-500',       glow: 'shadow-red-500/25',     bar: 'from-red-400 to-rose-500',      badgeBg: 'bg-red-500/15',     badgeText: 'text-red-300',     ring: 'border-red-500/20' },
+  };
+
+  const SEED = [
+    { id: 'jc1', nome: 'Japão & China',     rota: 'Turma 1 · primavera · sakura',        inicio: '2027-03-20', fim: '2027-03-31', confirmados: 0, capacidade: 20, cor: 'rose' },
+    { id: 'tg',  nome: 'Turquia & Grécia',  rota: 'Capadócia · Egeu',                    inicio: '2027-05-05', fim: '2027-05-16', confirmados: 0, capacidade: 20, cor: 'sky' },
+    { id: 'pe',  nome: 'Peru',              rota: 'Cusco · Machu Picchu',                inicio: '2027-06-10', fim: '2027-06-19', confirmados: 0, capacidade: 20, cor: 'amber' },
+    { id: 'is',  nome: 'Islândia',          rota: 'Anel Sul · cascatas e geysers',       inicio: '2027-07-14', fim: '2027-07-24', confirmados: 0, capacidade: 20, cor: 'indigo' },
+    { id: 'am',  nome: 'Amazônia',          rota: 'Manaus · Rio Negro',                  inicio: '2027-08-08', fim: '2027-08-15', confirmados: 0, capacidade: 20, cor: 'emerald' },
+    { id: 'jc2', nome: 'Japão & China',     rota: 'Turma 2 · outono · momiji',           inicio: '2027-09-18', fim: '2027-09-29', confirmados: 0, capacidade: 20, cor: 'violet' },
+    { id: 'eg',  nome: 'Egito',             rota: 'Cairo · Nilo · Luxor',                inicio: '2027-10-14', fim: '2027-10-23', confirmados: 0, capacidade: 20, cor: 'amber' },
+    { id: 'th',  nome: 'Tailândia',         rota: 'Bangkok · Chiang Mai · ilhas',        inicio: '2027-11-09', fim: '2027-11-21', confirmados: 0, capacidade: 40, cor: 'rose' },
+  ];
+
+  const STORAGE_KEY = 'setufor_expedicoes_v2';
+  const COLLAPSE_KEY = 'setufor_expedicoes_collapse_v2';
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return SEED.slice();
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed) || parsed.length === 0) return SEED.slice();
+      return parsed;
+    } catch { return SEED.slice(); }
+  }
+  function save(arr) { localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); }
+  function loadCollapsed() { try { return new Set(JSON.parse(localStorage.getItem(COLLAPSE_KEY) || '[]')); } catch { return new Set(); } }
+  function saveCollapsed(set) { localStorage.setItem(COLLAPSE_KEY, JSON.stringify([...set])); }
+
+  let state = load();
+  let collapsed = loadCollapsed();
+
+  const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  function fmtRange(ini, fim) {
+    if (!ini || !fim) return '—';
+    const [yi,mi,di] = ini.split('-'); const [yf,mf,df] = fim.split('-');
+    if (mi === mf && yi === yf) return `${parseInt(di,10)}–${parseInt(df,10)} ${MESES[parseInt(mi,10)-1]} ${yi}`;
+    if (yi === yf) return `${parseInt(di,10)} ${MESES[parseInt(mi,10)-1]} – ${parseInt(df,10)} ${MESES[parseInt(mf,10)-1]} ${yi}`;
+    return `${parseInt(di,10)}/${mi}/${yi} – ${parseInt(df,10)}/${mf}/${yf}`;
+  }
+  function fmtData(iso) {
+    if (!iso) return '—'; const [y,m,d] = iso.split('-');
+    return `${parseInt(d,10).toString().padStart(2,'0')} ${MESES[parseInt(m,10)-1]} ${y}`;
+  }
+  function diasAte(iso) {
+    if (!iso) return null;
+    const hoje = new Date(); hoje.setHours(0,0,0,0);
+    const alvo = new Date(iso); alvo.setHours(0,0,0,0);
+    return Math.round((alvo - hoje) / 86400000);
+  }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function novoId() { return 'e' + Math.random().toString(36).slice(2, 9); }
+
+  function renderKpis() {
+    const ativas = state.length;
+    const totalVagas = state.reduce((s, e) => s + e.capacidade, 0);
+    const confirmados = state.reduce((s, e) => s + Math.min(e.confirmados, e.capacidade), 0);
+    const disponiveis = Math.max(0, totalVagas - confirmados);
+    const pctOcup = totalVagas > 0 ? Math.round(confirmados / totalVagas * 100) : 0;
+    const pctDisp = totalVagas > 0 ? Math.round(disponiveis / totalVagas * 100) : 0;
+
+    const proximas = state.filter(e => diasAte(e.inicio) != null && diasAte(e.inicio) >= 0)
+                          .sort((a,b) => diasAte(a.inicio) - diasAte(b.inicio));
+    const prox = proximas[0];
+    const proxDias = prox ? diasAte(prox.inicio) : null;
+
+    document.getElementById('nav-count').textContent = pad(ativas);
+    document.getElementById('footer-stats').textContent =
+      `EXP · ${ativas} expediç${ativas === 1 ? 'ão' : 'ões'} · ${totalVagas} vagas · ${disponiveis} disponíveis`;
+
+    const row = document.getElementById('kpi-row');
+    row.innerHTML = `
+      <div class="kpi-card animate-in-up relative overflow-hidden rounded-xl border border-white/[0.08] bg-card/70 backdrop-blur-xl p-3.5" style="animation-delay:60ms">
+        <div class="absolute -top-6 -right-6 h-20 w-20 rounded-full blur-2xl opacity-30 pointer-events-none" style="background: hsl(38 92% 50% / 0.2)"></div>
+        <div class="relative flex items-start justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <p class="text-[9px] font-bold uppercase tracking-[0.18em]" style="color: hsl(220 15% 55%)">Expedições abertas</p>
+            <p class="mt-1.5 text-2xl font-extrabold tracking-tight leading-none tabular-nums">${pad(ativas)}</p>
+            <p class="mt-1 text-[10px] font-medium" style="color: hsl(220 15% 45%)">${ativas} grupo${ativas===1?'':'s'} no calendário</p>
+          </div>
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 shadow-md shadow-amber-500/25">
+            <svg class="h-4 w-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m21 16-9 5-9-5"/><path d="m21 12-9 5-9-5"/><path d="M12 3 3 8l9 5 9-5-9-5z"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-card animate-in-up relative overflow-hidden rounded-xl border border-emerald-500/20 bg-card/70 backdrop-blur-xl p-3.5" style="animation-delay:120ms">
+        <div class="absolute -top-6 -right-6 h-20 w-20 rounded-full blur-2xl opacity-40 pointer-events-none" style="background: hsl(160 84% 44% / 0.25)"></div>
+        <div class="relative flex items-start justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <p class="text-[9px] font-bold uppercase tracking-[0.18em] text-emerald-300/70">Vagas disponíveis</p>
+            <p class="mt-1.5 text-2xl font-extrabold tracking-tight leading-none text-emerald-300 tabular-nums">${disponiveis}</p>
+            <div class="mt-1.5 flex items-center gap-2">
+              <div class="h-1 flex-1 rounded-full overflow-hidden progress-bar" style="background: hsl(232 28% 12% / 0.5)">
+                <div class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-400" style="width:${pctDisp}%"></div>
+              </div>
+              <span class="text-[10px] font-bold font-mono text-emerald-400 tabular-nums">${pctDisp}%</span>
+            </div>
+            <p class="mt-1 text-[10px] font-medium" style="color: hsl(220 15% 45%)">de ${totalVagas} totais</p>
+          </div>
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-400 to-teal-500 shadow-md shadow-emerald-500/25">
+            <svg class="h-4 w-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-card animate-in-up relative overflow-hidden rounded-xl border border-white/[0.08] bg-card/70 backdrop-blur-xl p-3.5" style="animation-delay:180ms">
+        <div class="absolute -top-6 -right-6 h-20 w-20 rounded-full blur-2xl opacity-30 pointer-events-none" style="background: hsl(250 85% 65% / 0.2)"></div>
+        <div class="relative flex items-start justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <p class="text-[9px] font-bold uppercase tracking-[0.18em]" style="color: hsl(220 15% 55%)">Viajantes confirmados</p>
+            <p class="mt-1.5 text-2xl font-extrabold tracking-tight leading-none tabular-nums">${confirmados}</p>
+            <div class="mt-1.5 flex items-center gap-2">
+              <div class="h-1 flex-1 rounded-full overflow-hidden progress-bar" style="background: hsl(232 28% 12% / 0.5)">
+                <div class="h-full rounded-full bg-gradient-to-r ${pctOcup>=70?'from-amber-400 to-yellow-400':'from-indigo-400 to-violet-500'}" style="width:${pctOcup}%"></div>
+              </div>
+              <span class="text-[10px] font-bold font-mono tabular-nums ${pctOcup>=70?'text-amber-400':'text-indigo-400'}">${pctOcup}%</span>
+            </div>
+            <p class="mt-1 text-[10px] font-medium" style="color: hsl(220 15% 45%)">Ocupação geral</p>
+          </div>
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-400 to-violet-500 shadow-md shadow-indigo-500/25">
+            <svg class="h-4 w-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-card animate-in-up relative overflow-hidden rounded-xl border border-white/[0.08] bg-card/70 backdrop-blur-xl p-3.5" style="animation-delay:240ms">
+        <div class="absolute -top-6 -right-6 h-20 w-20 rounded-full blur-2xl opacity-30 pointer-events-none" style="background: hsl(199 89% 48% / 0.2)"></div>
+        <div class="relative flex items-start justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <p class="text-[9px] font-bold uppercase tracking-[0.18em]" style="color: hsl(220 15% 55%)">Próxima saída</p>
+            <p class="mt-1.5 text-xl font-extrabold tracking-tight leading-none truncate">${prox ? escapeHtml(prox.nome) : '—'}</p>
+            <p class="mt-1 text-[10px] font-mono truncate" style="color: hsl(220 15% 45%)">${prox ? fmtData(prox.inicio) : ''}${proxDias != null ? ' · em '+proxDias+'d' : ''}</p>
+          </div>
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-sky-400 to-blue-500 shadow-md shadow-sky-400/25">
+            <svg class="h-4 w-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderLista() {
+    const wrap = document.getElementById('lista');
+    if (state.length === 0) {
+      wrap.className = '';
+      wrap.innerHTML = `
+        <div class="empty-state">
+          <p class="text-base font-semibold mb-2" style="color: hsl(210 40% 80%)">Nenhuma expedição cadastrada ainda</p>
+          <button onclick="openModal()" class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 px-3 py-2 text-xs font-bold text-white">
+            <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            Adicionar a primeira
+          </button>
+        </div>`;
+      return;
+    }
+
+    // 4 colunas em telas grandes — todas as 8 cabem em 2 linhas sem scroll
+    wrap.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5';
+
+    const ordenadas = state.slice().sort((a,b) => (a.inicio||'').localeCompare(b.inicio||''));
+
+    wrap.innerHTML = ordenadas.map((e, i) => {
+      const cor = COR_MAP[e.cor] || COR_MAP.indigo;
+      const confirmados = Math.max(0, Math.min(e.confirmados, e.capacidade));
+      const vagas = e.capacidade - confirmados;
+      const pct = e.capacidade > 0 ? Math.round(confirmados / e.capacidade * 100) : 0;
+      const isCollapsed = collapsed.has(e.id);
+
+      let badgeCls = `${cor.badgeBg} ${cor.badgeText}`;
+      let badgeLabel = `${vagas} vagas`;
+      let ringCls = 'border-white/[0.08]';
+      if (vagas === 0) { badgeCls = 'bg-red-500/15 text-red-300'; badgeLabel = 'Lotada'; ringCls = 'border-red-500/20'; }
+      else if (vagas <= 2) { badgeCls = 'bg-red-500/15 text-red-300'; badgeLabel = `Últimas ${vagas}`; ringCls = 'border-red-500/20'; }
+      else if (vagas <= 5) { badgeCls = 'bg-amber-500/15 text-amber-300'; badgeLabel = `${vagas} vagas`; ringCls = 'border-amber-500/20'; }
+
+      return `
+        <article class="exp-card animate-in-up rounded-xl border ${ringCls} bg-card/70 backdrop-blur-xl p-3 ${isCollapsed ? 'collapsed' : ''}" data-id="${e.id}" style="animation-delay:${60 + i*30}ms">
+          <header class="flex items-start justify-between gap-2">
+            <button type="button" class="js-toggle flex items-start gap-2 min-w-0 flex-1 text-left">
+              <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br ${cor.grad} shadow-md ${cor.glow}">
+                <span class="text-[11px] font-black text-white tabular-nums">${pad(i+1)}</span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <h3 class="text-sm font-extrabold tracking-tight truncate leading-tight">${escapeHtml(e.nome)}</h3>
+                <p class="text-[10px] truncate leading-tight" style="color: hsl(220 15% 55%)">${escapeHtml(e.rota || '—')}</p>
+                <p class="mt-0.5 font-mono text-[9px]" style="color: hsl(220 15% 40%)">${fmtRange(e.inicio, e.fim)}</p>
+              </div>
+            </button>
+            <div class="flex items-center gap-0.5 shrink-0">
+              <button type="button" class="js-edit icon-btn" title="Editar">
+                <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              </button>
+              <button type="button" class="js-toggle icon-btn" title="Minimizar / expandir">
+                <svg class="h-3.5 w-3.5 chevron" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+            </div>
+          </header>
+
+          <div class="exp-body mt-2.5">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <div class="flex items-baseline gap-1">
+                <span class="text-base font-extrabold tabular-nums leading-none">${pad(confirmados)}</span>
+                <span class="text-[10px]" style="color: hsl(220 15% 55%)">/ ${e.capacidade}</span>
+              </div>
+              <span class="rounded-full ${badgeCls} px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest">${badgeLabel}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="h-1.5 flex-1 rounded-full overflow-hidden progress-bar" style="background: hsl(232 28% 12% / 0.5)">
+                <div class="h-full rounded-full bg-gradient-to-r ${pct>=90?'from-red-400 to-rose-500':pct>=70?'from-amber-400 to-yellow-400':cor.bar}" style="width:${pct}%"></div>
+              </div>
+              <span class="font-mono text-[10px] font-bold tabular-nums shrink-0 ${pct>=90?'text-red-400':pct>=70?'text-amber-400':'text-indigo-400'}">${pct}%</span>
+            </div>
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    wrap.querySelectorAll('.exp-card').forEach(card => {
+      const id = card.dataset.id;
+      card.querySelectorAll('.js-toggle').forEach(btn => {
+        btn.addEventListener('click', (ev) => { ev.stopPropagation(); toggleCollapse(id); });
+      });
+      card.querySelector('.js-edit')?.addEventListener('click', (ev) => { ev.stopPropagation(); openModal(id); });
+    });
+
+    updateToggleAllLabel();
+  }
+
+  function toggleCollapse(id) {
+    if (collapsed.has(id)) collapsed.delete(id);
+    else collapsed.add(id);
+    saveCollapsed(collapsed);
+    const card = document.querySelector(`.exp-card[data-id="${id}"]`);
+    if (card) card.classList.toggle('collapsed');
+    updateToggleAllLabel();
+  }
+  function updateToggleAllLabel() {
+    const total = state.length;
+    const colCount = state.filter(e => collapsed.has(e.id)).length;
+    const allCollapsed = total > 0 && colCount === total;
+    document.getElementById('toggle-all-label').textContent = allCollapsed ? 'Expandir todos' : 'Minimizar todos';
+  }
+
+  document.getElementById('btn-toggle-all').addEventListener('click', () => {
+    const total = state.length;
+    const colCount = state.filter(e => collapsed.has(e.id)).length;
+    const allCollapsed = total > 0 && colCount === total;
+    collapsed = allCollapsed ? new Set() : new Set(state.map(e => e.id));
+    saveCollapsed(collapsed);
+    renderLista();
+  });
+
+  const modal = document.getElementById('modal');
+  const form = document.getElementById('form-exp');
+
+  window.openModal = function(id) {
+    const editing = !!id;
+    document.getElementById('modal-title').textContent = editing ? 'Editar expedição' : 'Nova expedição';
+    document.getElementById('btn-save-label').textContent = editing ? 'Salvar alterações' : 'Salvar';
+    document.getElementById('btn-delete').classList.toggle('hidden', !editing);
+
+    const exp = editing ? state.find(e => e.id === id) : null;
+    document.getElementById('f-id').value = exp?.id || '';
+    document.getElementById('f-nome').value = exp?.nome || '';
+    document.getElementById('f-rota').value = exp?.rota || '';
+    document.getElementById('f-inicio').value = exp?.inicio || '';
+    document.getElementById('f-fim').value = exp?.fim || '';
+    document.getElementById('f-confirmados').value = exp?.confirmados ?? 0;
+    document.getElementById('f-capacidade').value = exp?.capacidade ?? 20;
+    setCor(exp?.cor || 'indigo');
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    setTimeout(() => document.getElementById('f-nome').focus(), 50);
+  };
+  function closeModal() { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+  function setCor(cor) {
+    document.querySelectorAll('#f-cor button').forEach(b => {
+      b.classList.toggle('ring-white/80', b.dataset.cor === cor);
+      b.classList.toggle('ring-transparent', b.dataset.cor !== cor);
+    });
+    form.dataset.cor = cor;
+  }
+
+  document.getElementById('btn-new').addEventListener('click', () => openModal());
+  document.getElementById('modal-close').addEventListener('click', closeModal);
+  document.getElementById('modal-backdrop').addEventListener('click', closeModal);
+  document.getElementById('btn-cancel').addEventListener('click', closeModal);
+  document.querySelectorAll('#f-cor button').forEach(b => b.addEventListener('click', () => setCor(b.dataset.cor)));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal(); });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const id = document.getElementById('f-id').value;
+    const obj = {
+      id: id || novoId(),
+      nome: document.getElementById('f-nome').value.trim(),
+      rota: document.getElementById('f-rota').value.trim(),
+      inicio: document.getElementById('f-inicio').value,
+      fim: document.getElementById('f-fim').value,
+      confirmados: parseInt(document.getElementById('f-confirmados').value, 10) || 0,
+      capacidade: parseInt(document.getElementById('f-capacidade').value, 10) || 20,
+      cor: form.dataset.cor || 'indigo',
+    };
+    if (!obj.nome || !obj.inicio || !obj.fim) return;
+    if (new Date(obj.fim) < new Date(obj.inicio)) { alert('A data de retorno precisa ser depois da saída.'); return; }
+    obj.confirmados = Math.max(0, Math.min(obj.confirmados, obj.capacidade));
+    if (id) state = state.map(x => x.id === id ? obj : x); else state.push(obj);
+    save(state);
+    closeModal();
+    renderKpis(); renderLista();
+  });
+
+  document.getElementById('btn-delete').addEventListener('click', () => {
+    const id = document.getElementById('f-id').value;
+    if (!id) return;
+    if (!confirm('Excluir esta expedição?')) return;
+    state = state.filter(x => x.id !== id);
+    collapsed.delete(id);
+    save(state); saveCollapsed(collapsed);
+    closeModal();
+    renderKpis(); renderLista();
+  });
+
+  function escapeHtml(s) {
+    if (s == null) return '';
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  renderKpis();
+  renderLista();
+</script>
+
+</body>
+</html>

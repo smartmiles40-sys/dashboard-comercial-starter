@@ -3,16 +3,15 @@
 @tailwind utilities;
 
 /* ───────────────────────────────────────────────────────────────────────────
-   Design system do starter — paleta de exemplo (teal + lime).
-   Troque os tokens `--brand-*` (e os `brand.*` no tailwind.config.ts) pelas
-   cores da SUA marca. Todo o resto (cards, gradientes, glows) deriva daqui.
-     teal (fundo)   #09282B  →  185 65% 10%
-     teal-light     #0F3A3F  →  185 60% 15%
-     teal-soft      #14494E  →  185 57% 19%
-     lime (ação)    #D7F264  →   74 83% 67%
-     lime-dark      #C0E046  →   74 71% 58%
-     off-white      #F8F6F7  →  320 11% 97%
-   Modo escuro denso por padrão (teal profundo); modo claro incluído.
+   Identidade "Se Tu For, Eu Vou! Viagens"
+   Paleta de marca (fonte: LPs/portal):
+     dark-teal       #09282B  →  185 65% 10%
+     dark-teal-light #0F3A3F  →  185 60% 15%
+     dark-teal-soft  #14494E  →  185 57% 19%
+     lime            #D7F264  →   74 83% 67%   (ação/destaque)
+     lime-dark       #C0E046  →   74 71% 58%
+     off-white       #F8F6F7  →  320 11% 97%
+   O dashboard mantém o modo escuro denso, mas em teal+lime (não violeta).
    ─────────────────────────────────────────────────────────────────────────── */
 
 @layer base {
@@ -143,15 +142,14 @@
     font-family: 'Outfit', system-ui, -apple-system, sans-serif;
   }
 
-  /* Display serif (Fraunces, via Google Fonts) — usar nos títulos de página.
-     Troque por outra serif se preferir; é só a cara editorial dos títulos. */
+  /* Display serif da marca (Moret, via Typekit) — usar nos títulos de página */
   .font-display {
-    font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+    font-family: 'moret-variable', 'Moret', Georgia, 'Times New Roman', serif;
     font-weight: 600;
     letter-spacing: -0.025em;
   }
   .serif-italic {
-    font-family: 'Fraunces', Georgia, serif;
+    font-family: 'moret-variable', 'Moret', Georgia, serif;
     font-style: italic;
     font-weight: 500;
   }

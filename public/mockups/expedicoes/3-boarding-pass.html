@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expedições · Boarding Pass — Se Tu For, Eu Vou</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0B0D12; --bg-2: #14171F;
+    --pass: #FAFAF6; --pass-stub: #E8E4D6;
+    --ink: #1A1A1A; --ink-soft: #5B5B5B;
+    --accent: #FF4D2E; --gold: #C99B47; --teal: #1F6F6F; --indigo: #4F46E5;
+  }
+  body { background: var(--bg); color: #E8EAF0; font-family: 'Inter Tight', sans-serif; }
+  .bebas { font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.04em; }
+  .mono { font-family: 'JetBrains Mono', monospace; font-feature-settings: "tnum"; }
+  .tnum { font-variant-numeric: tabular-nums; }
+
+  /* Boarding pass */
+  .pass {
+    background: var(--pass); color: var(--ink); border-radius: 12px;
+    box-shadow: 0 20px 50px -20px rgba(0,0,0,0.6), 0 4px 12px rgba(0,0,0,0.4);
+    display: grid; grid-template-columns: 1fr 180px;
+    position: relative; overflow: hidden;
+    transition: transform .4s cubic-bezier(.22,1,.36,1), box-shadow .4s;
+  }
+  .pass:hover { transform: translateY(-4px) rotate(-0.3deg); box-shadow: 0 30px 60px -20px rgba(0,0,0,0.7), 0 8px 20px rgba(0,0,0,0.5); }
+  .pass-main { padding: 22px 26px; position: relative; }
+  .pass-stub {
+    background: var(--pass-stub); padding: 22px 18px; position: relative;
+    border-left: 1.5px dashed rgba(0,0,0,0.25);
+  }
+  .pass-stub::before, .pass-stub::after {
+    content: ""; position: absolute; left: -10px; width: 20px; height: 20px; background: var(--bg); border-radius: 999px;
+  }
+  .pass-stub::before { top: -10px; }
+  .pass-stub::after { bottom: -10px; }
+  .barcode {
+    height: 38px; background-image: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 7px, var(--ink) 7px 11px, transparent 11px 13px);
+  }
+  .pass.full .pass-main { background: linear-gradient(120deg, var(--pass) 0%, rgba(255,77,46,0.08) 100%); }
+  .pass.full .pass-stub { background: var(--accent); color: white; }
+  .seat-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+  .seat { aspect-ratio: 1; border-radius: 3px; }
+  .seat.f { background: var(--ink); }
+  .seat.e { background: rgba(0,0,0,0.12); border: 1px solid rgba(0,0,0,0.18); }
+  .badge { font-family: 'Bebas Neue', sans-serif; font-size: 13px; letter-spacing: 0.12em; padding: 3px 8px; border-radius: 4px; }
+  .corner-mark { position: absolute; font-family: 'Bebas Neue', sans-serif; font-size: 11px; letter-spacing: 0.15em; color: var(--ink-soft); }
+</style>
+</head>
+<body class="min-h-screen">
+
+<div class="max-w-6xl mx-auto px-6 lg:px-12 py-12">
+
+  <!-- HEADER -->
+  <header class="mb-10">
+    <div class="flex items-center justify-between mb-6">
+      <p class="bebas text-sm tracking-[0.3em]" style="color:var(--gold)">SETUFOR · BOARDING DESK · CALENDÁRIO 2027</p>
+      <p class="mono text-xs opacity-60">UPDATED · 20.05.2026 · 14:22 UTC-3</p>
+    </div>
+    <h1 class="bebas" style="font-size:clamp(72px,11vw,160px); line-height:0.86">
+      Expedições<br/><span style="color:var(--accent)">embarcando.</span>
+    </h1>
+    <p class="mt-5 max-w-2xl text-base opacity-70">Oito partidas no calendário 2027 · cada grupo carrega 20 viajantes · 65 assentos esperando alguém dizer "se tu for, eu vou".</p>
+  </header>
+
+  <!-- KPI strip -->
+  <section class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-12">
+    <div class="rounded-lg p-5 border" style="border-color:rgba(255,255,255,0.08); background:var(--bg-2)">
+      <p class="bebas text-xs tracking-widest opacity-50">DEPARTING · 2027</p>
+      <p class="bebas mt-2" style="font-size:60px; line-height:1">08</p>
+      <p class="mono text-[10px] opacity-50 mt-1">expedições abertas</p>
+    </div>
+    <div class="rounded-lg p-5 border" style="border-color:rgba(255,255,255,0.08); background:var(--bg-2)">
+      <p class="bebas text-xs tracking-widest opacity-50">CAPACITY</p>
+      <p class="bebas mt-2" style="font-size:60px; line-height:1">160</p>
+      <p class="mono text-[10px] opacity-50 mt-1">8 grupos × 20 pax</p>
+    </div>
+    <div class="rounded-lg p-5 border" style="border-color:var(--accent); background:linear-gradient(135deg,rgba(255,77,46,0.12),var(--bg-2))">
+      <p class="bebas text-xs tracking-widest" style="color:var(--accent)">★ SEATS LEFT</p>
+      <p class="bebas mt-2" style="font-size:60px; line-height:1; color:var(--accent)">65</p>
+      <p class="mono text-[10px] opacity-70 mt-1">41% open · ato now</p>
+    </div>
+    <div class="rounded-lg p-5 border" style="border-color:rgba(255,255,255,0.08); background:var(--bg-2)">
+      <p class="bebas text-xs tracking-widest opacity-50">CONFIRMED</p>
+      <p class="bebas mt-2" style="font-size:60px; line-height:1">95</p>
+      <div class="h-1 mt-3 rounded-full overflow-hidden" style="background:rgba(255,255,255,0.1)">
+        <div class="h-full rounded-full" style="background:var(--gold); width:59%"></div>
+      </div>
+      <p class="mono text-[10px] opacity-50 mt-1">59% load factor</p>
+    </div>
+  </section>
+
+  <!-- Boarding passes grid -->
+  <section class="grid lg:grid-cols-2 gap-5">
+
+    <!-- PASS 01 -->
+    <div class="pass">
+      <div class="pass-main">
+        <span class="corner-mark" style="top:14px;right:14px">EXP/01</span>
+        <p class="bebas text-xs tracking-[0.2em]" style="color:var(--teal)">SOUTH AMERICA · GROUP A</p>
+        <h2 class="bebas mt-1" style="font-size:42px; line-height:1; color:var(--ink)">PATAGÔNIA</h2>
+        <p class="mono text-xs mt-1" style="color:var(--ink-soft)">Torres del Paine · Chile/Argentina</p>
+
+        <div class="grid grid-cols-3 gap-3 mt-5 mb-5">
+          <div>
+            <p class="bebas text-[10px] tracking-widest" style="color:var(--ink-soft)">DEPART</p>
+            <p class="bebas text-xl" style="color:var(--ink)">12 JAN</p>
+            <p class="mono text-[10px]" style="color:var(--ink-soft)">2027 · qua</p>
+          </div>
+          <div>
+            <p class="bebas text-[10px] tracking-widest" style="color:var(--ink-soft)">RETURN</p>
+            <p class="bebas text-xl" style="color:var(--ink)">22 JAN</p>
+            <p class="mono text-[10px]" style="color:var(--ink-soft)">10 dias</p>
+          </div>
+          <div>
+            <p class="bebas text-[10px] tracking-widest" style="color:var(--ink-soft)">GATE</p>
+            <p class="bebas text-xl" style="color:var(--ink)">SCL-PNT</p>
+            <p class="mono text-[10px]" style="color:var(--ink-soft)">via Santiago</p>
+          </div>
+        </div>
+
+        <div class="seat-grid mb-4">
+          <div class="seat f"></div><div class="seat f"></div><div class="seat f"></div><div class="seat f"></div><div class="seat f"></div>
+          <div class="seat f"></div><div class="seat f"></div><div class="seat f"></div><div class="seat f"></div><div class="seat f"></div>
+          <div class="seat f"></div><div class="seat f"></div><div class="seat f"></div><div class="seat f"></div>
+          <div class="seat e"></div><div class="seat e"></div><div class="seat e"></div><div class="seat e"></div><div class="seat e"></div><div class="seat e"></div>
+        </div>
+        <div class="barcode opacity-80"></div>
+      </div>
+      <div class="pass-stub" style="background:#D4E8D4">
+        <p class="bebas text-[10px] tracking-widest" style="color:var(--ink-soft)">SEATS LEFT</p>
+        <p class="bebas" style="font-size:64px; line-height:1; color:var(--teal)">06</p>
+        <p class="mono text-[10px] mt-1" style="color:var(--ink-soft)">of 20</p>
+        <div class="mt-6">
+          <p class="bebas text-[10px] tracking-widest" style="color:var(--ink-soft)">STATUS</p>
+          <span class="badge mt-1 inline-block" style="background:var(--teal); color:white">BOARDING</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PASS 02 -->
+    <div class="pass full">
+      <div class="pass-main">
+        <span class="corner-mark" style="top:14px;right:14px">EXP/02</span>
+        <p class="bebas text-xs tracking-[0.2em]" style="color:var(--accent)">★ ANDES · GROUP B</p>
+        <h2 class="bebas mt-1" style="font-size:42px; line-height:1; color:var(--ink)">MACHU PICCHU</h2>
+        <p class="mono text-xs mt-1" style="color:var(--ink-soft)">Trilha Inca · Peru</p>
+        <div class="grid grid-cols-3 gap-3 mt-5 mb-5">
+          <div>
+            <p class="bebas text-[10px] tracking-widest" style="color:var(--ink-soft)">DEPART</p>
+            <p class="bebas text-xl" style="color:var(--ink)">08 MAR</p>
+            <p class="mono text-[10px]" style="color:var(--ink-soft)">2027 · seg</p>
+          </div>
+          <div>
+            <p class="bebas text-[10px] tracking-widest" style="color:var(--ink-soft)">RETURN</p>
+            <p class="bebas text-xl" style="color:var(--ink)">17 MAR</p>
+            <p class="mono text-[10px]" style="color:var(--ink-soft)">9 dias</p>
+          </div>
+          <div>
+            <p class="bebas text-[10px] tracking-widest" style="color:var(--ink-soft)">GATE</p>
+            <p class="bebas text-xl" style="color:var(--ink)">CUZ</p>
+            <p class="mono text-[10px]" style="color:var(--ink-soft)">Cusco entry</p>
+          </div>
+        </div>
+        <div class="seat-grid mb-4">
+          <div class="seat f"></div><div class="seat f"></div><div class="seat f"></div><div class="seat f"></div><div class="seat f"></div>
+          <div class="seat f"></div><div class="seat f"></div><div class="seat f"></div><div class="seat f"></div><div class="seat f"></div>
+          <div class="seat f"></div><div class="seat f"></div><div class="seat f"></div><div class="seat f"></div><div class="seat f"></div>
+          <div class="seat f"></div><div class="seat f"></div><div class="seat f"></div>
+          <div class="seat e"></div><div class="seat e"></div>
+        </div>
+        <div class="barcode opacity-80"></div>
+      </div>
+      <div class="pass-stub">
+        <p class="bebas text-[10px] tracking-widest" style="opacity:0.8">SEATS LEFT</p>
+        <p class="bebas" style="font-size:64px; line-height:1">02</p>
+        <p class="mono text-[10px] mt-1" style="opacity:0.8">of 20</p>
+        <div class="mt-6">
+          <p class="bebas text-[10px] tracking-widest" style="opacity:0.8">STATUS</p>
+          <span class="badge mt-1 inline-block bg-white" style="color:var(--accent)">FINAL CALL</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PASS 03 -->
+    <div class="pass">
+      <div class="pass-main">
+        <span class="corner-mark" style="top:14px;right:14px">EXP/03</span>
+        <p class="bebas text-xs tracking-[0.2em]" style="color:var(--gold)">DESERT · GROUP C</p>
+        <h2 class="bebas mt-1" style="font-size:42px; line-height:1; color:var(--ink)">ATACAMA</h2>
+        <p class="mono text-xs mt-1" style="color:var(--ink-soft)">San Pedro · Chile</p>
+        <div class="grid grid-cols-3 gap-3 mt-5 mb-5">
+          <div><p class="bebas text-[10px]" style="color:var(--ink-soft)">DEPART</p><p class="bebas text-xl" style="color:var(--ink)">14 ABR</p><p class="mono text-[10px]" style="color:var(--ink-soft)">2027</p></div>
+          <div><p class="bebas text-[10px]" style="color:var(--ink-soft)">RETURN</p><p class="bebas text-xl" style="color:var(--ink)">21 ABR</p><p class="mono text-[10px]" style="color:var(--ink-soft)">7 dias</p></div>
+          <div><p class="bebas text-[10px]" style="color:var(--ink-soft)">GATE</p><p class="bebas text-xl" style="color:var(--ink)">CJC</p><p class="mono text-[10px]" style="color:var(--ink-soft)">Calama</p></div>
+        </div>
+        <div class="h-2 rounded-full mb-3" style="background:rgba(0,0,0,0.08)"><div class="h-full rounded-full" style="background:var(--gold); width:45%"></div></div>
+        <div class="barcode opacity-80"></div>
+      </div>
+      <div class="pass-stub">
+        <p class="bebas text-[10px]" style="color:var(--ink-soft)">SEATS LEFT</p>
+        <p class="bebas" style="font-size:64px; line-height:1; color:var(--ink)">11</p>
+        <p class="mono text-[10px] mt-1" style="color:var(--ink-soft)">of 20</p>
+        <div class="mt-6">
+          <p class="bebas text-[10px]" style="color:var(--ink-soft)">STATUS</p>
+          <span class="badge mt-1 inline-block" style="background:var(--gold); color:white">OPEN</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PASS 04 -->
+    <div class="pass">
+      <div class="pass-main">
+        <span class="corner-mark" style="top:14px;right:14px">EXP/04</span>
+        <p class="bebas text-xs tracking-[0.2em]" style="color:var(--teal)">BRASIL · GROUP D</p>
+        <h2 class="bebas mt-1" style="font-size:42px; line-height:1; color:var(--ink)">CHAPADA</h2>
+        <p class="mono text-xs mt-1" style="color:var(--ink-soft)">Diamantina · Vale do Pati · BA</p>
+        <div class="grid grid-cols-3 gap-3 mt-5 mb-5">
+          <div><p class="bebas text-[10px]" style="color:var(--ink-soft)">DEPART</p><p class="bebas text-xl" style="color:var(--ink)">20 MAI</p><p class="mono text-[10px]" style="color:var(--ink-soft)">2027</p></div>
+          <div><p class="bebas text-[10px]" style="color:var(--ink-soft)">RETURN</p><p class="bebas text-xl" style="color:var(--ink)">27 MAI</p><p class="mono text-[10px]" style="color:var(--ink-soft)">8 dias</p></div>
+          <div><p class="bebas text-[10px]" style="color:var(--ink-soft)">GATE</p><p class="bebas text-xl" style="color:var(--ink)">LEC</p><p class="mono text-[10px]" style="color:var(--ink-soft)">Lençóis</p></div>
+        </div>
+        <div class="h-2 rounded-full mb-3" style="background:rgba(0,0,0,0.08)"><div class="h-full rounded-full" style="background:var(--accent); width:80%"></div></div>
+        <div class="barcode opacity-80"></div>
+      </div>
+      <div class="pass-stub" style="background:#F8E1B8">
+        <p class="bebas text-[10px]" style="color:var(--ink-soft)">SEATS LEFT</p>
+        <p class="bebas" style="font-size:64px; line-height:1; color:var(--accent)">04</p>
+        <p class="mono text-[10px] mt-1" style="color:var(--ink-soft)">of 20</p>
+        <div class="mt-6">
+          <p class="bebas text-[10px]" style="color:var(--ink-soft)">STATUS</p>
+          <span class="badge mt-1 inline-block" style="background:var(--accent); color:white">FILLING</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PASS 05 -->
+    <div class="pass">
+      <div class="pass-main">
+        <span class="corner-mark" style="top:14px;right:14px">EXP/05</span>
+        <p class="bebas text-xs tracking-[0.2em]" style="color:var(--gold)">ÁFRICA · GROUP E</p>
+        <h2 class="bebas mt-1" style="font-size:42px; line-height:1; color:var(--ink)">MARROCOS</h2>
+        <p class="mono text-xs mt-1" style="color:var(--ink-soft)">Atlas & Saara · Marrakech → Erg Chebbi</p>
+        <div class="grid grid-cols-3 gap-3 mt-5 mb-5">
+          <div><p class="bebas text-[10px]" style="color:var(--ink-soft)">DEPART</p><p class="bebas text-xl" style="color:var(--ink)">03 JUL</p><p class="mono text-[10px]" style="color:var(--ink-soft)">2027</p></div>
+          <div><p class="bebas text-[10px]" style="color:var(--ink-soft)">RETURN</p><p class="bebas text-xl" style="color:var(--ink)">13 JUL</p><p class="mono text-[10px]" style="color:var(--ink-soft)">11 dias</p></div>
+          <div><p class="bebas text-[10px]" style="color:var(--ink-soft)">GATE</p><p class="bebas text-xl" style="color:var(--ink)">RAK</p><p class="mono text-[10px]" style="color:var(--ink-soft)">Marrakech</p></div>
+        </div>
+        <div class="h-2 rounded-full mb-3" style="background:rgba(0,0,0,0.08)"><div class="h-full rounded-full" style="background:var(--teal); width:55%"></div></div>
+        <div class="barcode opacity-80"></div>
+      </div>
+      <div class="pass-stub">
+        <p class="bebas text-[10px]" style="color:var(--ink-soft)">SEATS LEFT</p>
+        <p class="bebas" style="font-size:64px; line-height:1; color:var(--ink)">09</p>
+        <p class="mono text-[10px] mt-1" style="color:var(--ink-soft)">of 20</p>
+        <div class="mt-6">
+          <p class="bebas text-[10px]" style="color:var(--ink-soft)">STATUS</p>
+          <span class="badge mt-1 inline-block" style="background:var(--teal); color:white">BOARDING</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PASS 06 -->
+    <div class="pass">
+      <div class="pass-main">
+        <span class="corner-mark" style="top:14px;right:14px">EXP/06</span>
+        <p class="bebas text-xs tracking-[0.2em]" style="color:var(--indigo)">NORTH · GROUP F</p>
+        <h2 class="bebas mt-1" style="font-size:42px; line-height:1; color:var(--ink)">ISLÂNDIA</h2>
+        <p class="mono text-xs mt-1" style="color:var(--ink-soft)">Anel Sul · cascatas e geysers</p>
+        <div class="grid grid-cols-3 gap-3 mt-5 mb-5">
+          <div><p class="bebas text-[10px]" style="color:var(--ink-soft)">DEPART</p><p class="bebas text-xl" style="color:var(--ink)">15 AGO</p><p class="mono text-[10px]" style="color:var(--ink-soft)">2027</p></div>
+          <div><p class="bebas text-[10px]" style="color:var(--ink-soft)">RETURN</p><p class="bebas text-xl" style="color:var(--ink)">25 AGO</p><p class="mono text-[10px]" style="color:var(--ink-soft)">10 dias</p></div>
+          <div><p class="bebas text-[10px]" style="color:var(--ink-soft)">GATE</p><p class="bebas text-xl" style="color:var(--ink)">KEF</p><p class="mono text-[10px]" style="color:var(--ink-soft)">Reykjavík</p></div>
+        </div>
+        <div class="h-2 rounded-full mb-3" style="background:rgba(0,0,0,0.08)"><div class="h-full rounded-full" style="background:var(--indigo); width:30%"></div></div>
+        <div class="barcode opacity-80"></div>
+      </div>
+      <div class="pass-stub" style="background:#DDE3F2">
+        <p class="bebas text-[10px]" style="color:var(--ink-soft)">SEATS LEFT</p>
+        <p class="bebas" style="font-size:64px; line-height:1; color:var(--indigo)">14</p>
+        <p class="mono text-[10px] mt-1" style="color:var(--ink-soft)">of 20</p>
+        <div class="mt-6">
+          <p class="bebas text-[10px]" style="color:var(--ink-soft)">STATUS</p>
+          <span class="badge mt-1 inline-block" style="background:var(--indigo); color:white">EARLY</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PASS 07 -->
+    <div class="pass">
+      <div class="pass-main">
+        <span class="corner-mark" style="top:14px;right:14px">EXP/07</span>
+        <p class="bebas text-xs tracking-[0.2em]" style="color:var(--accent)">HIMALAYA · GROUP G</p>
+        <h2 class="bebas mt-1" style="font-size:42px; line-height:1; color:var(--ink)">NEPAL · EBC</h2>
+        <p class="mono text-xs mt-1" style="color:var(--ink-soft)">Everest Base Camp Trek</p>
+        <div class="grid grid-cols-3 gap-3 mt-5 mb-5">
+          <div><p class="bebas text-[10px]" style="color:var(--ink-soft)">DEPART</p><p class="bebas text-xl" style="color:var(--ink)">28 SET</p><p class="mono text-[10px]" style="color:var(--ink-soft)">2027</p></div>
+          <div><p class="bebas text-[10px]" style="color:var(--ink-soft)">RETURN</p><p class="bebas text-xl" style="color:var(--ink)">14 OUT</p><p class="mono text-[10px]" style="color:var(--ink-soft)">17 dias</p></div>
+          <div><p class="bebas text-[10px]" style="color:var(--ink-soft)">GATE</p><p class="bebas text-xl" style="color:var(--ink)">KTM</p><p class="mono text-[10px]" style="color:var(--ink-soft)">Kathmandu</p></div>
+        </div>
+        <div class="h-2 rounded-full mb-3" style="background:rgba(0,0,0,0.08)"><div class="h-full rounded-full" style="background:var(--accent); width:65%"></div></div>
+        <div class="barcode opacity-80"></div>
+      </div>
+      <div class="pass-stub">
+        <p class="bebas text-[10px]" style="color:var(--ink-soft)">SEATS LEFT</p>
+        <p class="bebas" style="font-size:64px; line-height:1; color:var(--ink)">07</p>
+        <p class="mono text-[10px] mt-1" style="color:var(--ink-soft)">of 20</p>
+        <div class="mt-6">
+          <p class="bebas text-[10px]" style="color:var(--ink-soft)">STATUS</p>
+          <span class="badge mt-1 inline-block" style="background:var(--teal); color:white">BOARDING</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PASS 08 -->
+    <div class="pass">
+      <div class="pass-main">
+        <span class="corner-mark" style="top:14px;right:14px">EXP/08</span>
+        <p class="bebas text-xs tracking-[0.2em]" style="color:var(--gold)">MIDDLE EAST · GROUP H</p>
+        <h2 class="bebas mt-1" style="font-size:42px; line-height:1; color:var(--ink)">JORDÂNIA</h2>
+        <p class="mono text-xs mt-1" style="color:var(--ink-soft)">Petra & Wadi Rum · Amã → Mar Morto</p>
+        <div class="grid grid-cols-3 gap-3 mt-5 mb-5">
+          <div><p class="bebas text-[10px]" style="color:var(--ink-soft)">DEPART</p><p class="bebas text-xl" style="color:var(--ink)">05 NOV</p><p class="mono text-[10px]" style="color:var(--ink-soft)">2027</p></div>
+          <div><p class="bebas text-[10px]" style="color:var(--ink-soft)">RETURN</p><p class="bebas text-xl" style="color:var(--ink)">13 NOV</p><p class="mono text-[10px]" style="color:var(--ink-soft)">9 dias</p></div>
+          <div><p class="bebas text-[10px]" style="color:var(--ink-soft)">GATE</p><p class="bebas text-xl" style="color:var(--ink)">AMM</p><p class="mono text-[10px]" style="color:var(--ink-soft)">Amã</p></div>
+        </div>
+        <div class="h-2 rounded-full mb-3" style="background:rgba(0,0,0,0.08)"><div class="h-full rounded-full" style="background:var(--gold); width:20%"></div></div>
+        <div class="barcode opacity-80"></div>
+      </div>
+      <div class="pass-stub" style="background:#F5E2C6">
+        <p class="bebas text-[10px]" style="color:var(--ink-soft)">SEATS LEFT</p>
+        <p class="bebas" style="font-size:64px; line-height:1; color:var(--gold)">16</p>
+        <p class="mono text-[10px] mt-1" style="color:var(--ink-soft)">of 20</p>
+        <div class="mt-6">
+          <p class="bebas text-[10px]" style="color:var(--ink-soft)">STATUS</p>
+          <span class="badge mt-1 inline-block" style="background:var(--gold); color:white">OPEN</span>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <footer class="mt-14 pt-6 border-t flex justify-between mono text-xs opacity-50" style="border-color:rgba(255,255,255,0.1)">
+    <p>SETUFOR · BOARDING DESK · 2027</p>
+    <p>Mockup 03 · Boarding Pass</p>
+  </footer>
+</div>
+
+</body>
+</html>
